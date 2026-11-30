@@ -1,0 +1,289 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 124 30% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 124 30% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 124 30% 12%;
+    --primary: 124 43% 18%;
+    --primary-foreground: 40 100% 96%;
+    --secondary: 120 20% 94%;
+    --secondary-foreground: 124 43% 18%;
+    --muted: 120 16% 95%;
+    --muted-foreground: 124 10% 38%;
+    --accent: 38 92% 50%;
+    --accent-foreground: 124 50% 12%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 124 14% 87%;
+    --input: 124 14% 87%;
+    --ring: 38 92% 50%;
+
+    --forest: 124 43% 18%;
+    --forest-mid: 125 38% 24%;
+    --gold: 38 92% 50%;
+    --bastar: 0 72% 51%;
+    --earth: 210 40% 98%;
+
+    --chart-1: 124 43% 30%;
+    --chart-2: 38 92% 50%;
+    --chart-3: 0 72% 51%;
+    --chart-4: 160 45% 40%;
+    --chart-5: 30 60% 55%;
+
+    --radius: 0.85rem;
+    --font-heading: "Mukta", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Mukta", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Rozha One", "Mukta", Georgia, serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 124 30% 8%;
+    --foreground: 40 40% 95%;
+    --card: 124 28% 11%;
+    --card-foreground: 40 40% 95%;
+    --popover: 124 28% 11%;
+    --popover-foreground: 40 40% 95%;
+    --primary: 38 92% 50%;
+    --primary-foreground: 124 50% 10%;
+    --secondary: 124 20% 16%;
+    --secondary-foreground: 40 40% 95%;
+    --muted: 124 20% 16%;
+    --muted-foreground: 40 15% 70%;
+    --accent: 38 92% 50%;
+    --accent-foreground: 124 50% 10%;
+    --destructive: 0 62% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 124 18% 22%;
+    --input: 124 18% 22%;
+    --ring: 38 92% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body;
+    -webkit-font-smoothing: antialiased;
+    font-size: 16px;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: hsl(var(--gold) / 0.35);
+  }
+}
+
+@layer utilities {
+  .font-display { font-family: var(--font-display); }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .tap { min-height: 48px; }
+
+  .cg-district {
+    transition: transform 0.25s ease, fill 0.2s ease, stroke 0.2s ease;
+    transform-box: fill-box;
+    transform-origin: center;
+    will-change: transform;
+  }
+  .cg-district.is-hover { transform: scale(1.08); }
+  .cg-district:focus-visible { outline: none; stroke: #f59e0b; stroke-width: 2.6; }
+
+  .nav-lift { transition: transform 0.16s ease, color 0.16s ease, box-shadow 0.16s ease; }
+  .nav-lift:hover { transform: translateY(-1px) scale(1.06); }
+  .nav-lift:focus-visible { outline: 2px solid hsl(var(--gold)); outline-offset: 2px; }
+
+  .hover-lift { transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.2s ease; }
+  .hover-lift:hover { transform: translateY(-1px) scale(1.05); box-shadow: 0 10px 24px hsl(var(--forest) / 0.18); }
+  .hover-lift:active { transform: scale(0.97); }
+
+  .img-zoom { overflow: hidden; }
+  .img-zoom > * { transition: transform 0.3s ease; will-change: transform; }
+  .img-zoom:hover > * { transform: scale(1.1); }
+
+  @media (hover: none) {
+    .hover-lift:hover,
+    .nav-lift:hover,
+    .img-zoom:hover > * { transform: none; }
+    .cg-district.is-hover { transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cg-district,
+    .cg-district.is-hover,
+    .nav-lift,
+    .nav-lift:hover,
+    .hover-lift,
+    .hover-lift:hover,
+    .hover-lift:active,
+    .img-zoom > *,
+    .img-zoom:hover > * {
+      transition: opacity 0.2s ease;
+      transform: none !important;
+    }
+  }
+
+  .cg-dots {
+    background-image: radial-gradient(hsl(var(--forest) / 0.16) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  .cg-grid-paper {
+    background-color: #FAF7EE;
+    background-image:
+      linear-gradient(rgba(27, 67, 30, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(27, 67, 30, 0.06) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .high-contrast {
+    filter: contrast(1.18);
+  }
+  .reduce-motion *,
+  .reduce-motion *::before,
+  .reduce-motion *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .cg-hero-grid {
+    background-image:
+      linear-gradient(hsl(var(--gold) / 0.12) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--gold) / 0.12) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  .marquee-track {
+    display: inline-flex;
+    white-space: nowrap;
+    animation: cg-marquee 42s linear infinite;
+  }
+  .marquee-wrap:hover .marquee-track,
+  .marquee-wrap:focus-within .marquee-track { animation-play-state: paused; }
+
+  .rise { animation: cg-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .rise-1 { animation-delay: 0.06s; }
+  .rise-2 { animation-delay: 0.14s; }
+  .rise-3 { animation-delay: 0.22s; }
+
+  .voice-ring::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 999px;
+    border: 2px solid hsl(var(--gold) / 0.55);
+    animation: cg-ping 2.6s ease-out infinite;
+  }
+  .voice-wave span {
+    display: block;
+    width: 3px;
+    border-radius: 999px;
+    background: currentColor;
+    animation: cg-wave 1s ease-in-out infinite;
+  }
+  .voice-filled {
+    box-shadow: 0 0 0 3px hsl(var(--gold) / 0.45);
+    transition: box-shadow 0.4s ease;
+  }
+}
+
+@keyframes cg-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes cg-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cg-ping {
+  0% { transform: scale(0.92); opacity: 0.9; }
+  70% { transform: scale(1.35); opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes cg-wave {
+  0%, 100% { height: 8px; opacity: 0.6; }
+  50% { height: 22px; opacity: 1; }
+}
+@keyframes cg-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes tiranga-ripple {
+  0%, 100% { transform: skewY(0deg) scaleX(1); }
+  50% { transform: skewY(-1.8deg) scaleX(0.985); }
+}
+@keyframes receipt-slide {
+  from { opacity: 0; transform: translateY(-18px) scaleY(0.92); }
+  to { opacity: 1; transform: translateY(0) scaleY(1); }
+}
+@keyframes btn-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+@keyframes check-draw {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+.tiranga-wave {
+  transform-origin: 5px 18px;
+  animation: tiranga-ripple 2.8s ease-in-out infinite;
+}
+.receipt-enter {
+  transform-origin: top center;
+  animation: receipt-slide 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.btn-shake {
+  animation: btn-shake 0.38s ease-in-out;
+}
+.check-draw {
+  stroke-dasharray: 24;
+  animation: check-draw 0.32s ease-out forwards;
+}
+
+@media print {
+  body * { visibility: hidden !important; }
+  .receipt-printable, .receipt-printable * { visibility: visible !important; }
+  .receipt-printable {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .no-print { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .rise,
+  .voice-ring::before,
+  .voice-wave span,
+  .tiranga-wave,
+  .receipt-enter,
+  .btn-shake { animation: none !important; }
+}
