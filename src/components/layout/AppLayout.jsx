@@ -3,6 +3,7 @@ import Header from "./Header";
 import NavBar from "./NavBar";
 import SloganTicker from "./SloganTicker";
 import VoiceWidget from "./VoiceWidget";
+import Logo from "@/components/Logo";
 import { useI18n } from "@/lib/i18n";
 
 export default function AppLayout() {
@@ -30,8 +31,8 @@ export default function AppLayout() {
       <footer className="border-t border-forest/12 bg-white text-forest/80">
         <div className="mx-auto grid max-w-[1200px] gap-6 px-4 py-10 text-[13px] sm:grid-cols-2 lg:grid-cols-4 sm:px-6">
           <div>
-            <p className="font-display text-lg text-forest">Kisan Sangwari</p>
-            <p className="mt-1 leading-relaxed text-muted-foreground">
+            <Logo size={36} />
+            <p className="mt-2 leading-relaxed text-muted-foreground">
               Independent civic-tech farm machinery rental &amp; rural advisory platform for Chhattisgarh.
             </p>
             <p className="mt-2 font-semibold text-forest">Helpline: 1800-123-456 (Demo)</p>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Phone, ShieldCheck, Mic, ArrowRight, UserCheck, CheckCircle2 } from "lucide-react";
-import Flag from "@/components/Flag";
+import Logo from "@/components/Logo";
 import SloganTicker from "@/components/layout/SloganTicker";
 import { useAuth } from "@/lib/AuthContext";
 import { LANGS, useI18n } from "@/lib/i18n";
@@ -81,7 +81,7 @@ function LoginRoute() {
         <div className="flex-1 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <Flag className="h-9 w-12" />
+              <Logo showText={false} size={36} />
               <div>
                 <p className="font-display text-2xl leading-none">Kisan Sangwari</p>
                 <p className="text-[11px] font-bold uppercase tracking-widest text-gold">Apan Gaon, Apan Yantra</p>

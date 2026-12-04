@@ -5,7 +5,7 @@ import {
   Globe, House, Info, Landmark, LogIn, LogOut, MessageCircle, Moon, Search,
   ShieldCheck, ShoppingBasket, Sprout, Sun, Tractor, User, Users, Video, ClipboardList,
 } from "lucide-react";
-import Flag from "@/components/Flag";
+import Logo from "@/components/Logo";
 import FarmerAvatar from "@/components/FarmerAvatar";
 import { LANGS, useI18n } from "@/lib/i18n";
 import { useApp } from "@/lib/AppContext";
@@ -163,14 +163,11 @@ export default function Header() {
       <div className="flex h-16 items-center border-b border-forest/10 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
         <div className="mx-auto flex w-full max-w-7xl items-center gap-2 px-3 sm:px-5">
           <Link to="/" className="flex shrink-0 items-center gap-2">
-            <Flag className="h-8 w-11 shrink-0" />
-            <span className="min-w-0">
-              <span className="block truncate font-display text-[19px] leading-tight text-forest sm:text-[21px]">
-                Kisan Sangwari
-              </span>
-              <span className="hidden truncate text-[9.5px] font-bold uppercase tracking-[0.14em] text-bastar xl:block">
-                Apan Gaon, Apan Yantra
-              </span>
+            <span className="sm:hidden">
+              <Logo showText={false} size={32} />
+            </span>
+            <span className="hidden sm:inline-flex">
+              <Logo size={34} />
             </span>
           </Link>
 
