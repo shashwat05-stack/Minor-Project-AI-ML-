@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import {
   Video, Camera, Volume2, Share2, Loader2, Sparkles, SwitchCamera,
   Mic, Square, TriangleAlert, Stethoscope, ArrowRight, ShoppingBasket,
@@ -54,7 +53,6 @@ function FasalDoctor() {
 
 function SnapMode() {
   const { t, lang } = useI18n();
-  const diagnose = useServerFn(diagnoseCrop);
   const [preview, setPreview] = useState("");
   const [imageData, setImageData] = useState("");
   const [imageMimeType, setImageMimeType] = useState("");
@@ -97,7 +95,7 @@ function SnapMode() {
   const analyze = async () => {
     setBusy(true);
     try {
-      const res = await diagnose({
+      const res = await diagnoseCrop({
         data: {
           crop,
           acres: Number(acres),

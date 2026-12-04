@@ -1,6 +1,3 @@
-import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
-
 const SEEDED = {
   Paddy: {
     disease: "Bacterial leaf blight (झुलसा रोग)",
@@ -44,20 +41,12 @@ const SEEDED = {
   },
 };
 
-export const diagnoseCrop = createServerFn({ method: "POST" })
-  .validator(
-    z.object({
-      file_uri: z.string().max(600).optional(),
-      crop: z.enum(["Paddy", "Millet", "Maize", "Vegetables"]),
-      acres: z.enum(["1", "2", "5"]),
-    })
-  )
-  .handler(async ({ data }) => {
-    // Standalone mode returns seeded diagnosis; wire GEMINI_API_KEY from .dev.vars for live AI.
-    return {
-      ...SEEDED[data.crop],
-      crop: data.crop,
-      acres: data.acres,
-      simulated: true,
-    };
-  });
+export async function diagnoseCrop({ data }) {
+  const crop = SEEDED[data?.crop] ? data.crop : "Paddy";
+  return {
+    ...SEEDED[crop],
+    crop,
+    acres: String(data?.acres ?? "2"),
+    simulated: true,
+  };
+}
