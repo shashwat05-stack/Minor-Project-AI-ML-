@@ -1,0 +1,56 @@
+{
+  "model_name": "machine_rent_price_suggestion",
+  "model_version": "rent-price-synth-v1.0.0",
+  "is_synthetic_augmented": true,
+  "training_date": "2026-12-05T18:04:58.429493+00:00",
+  "random_seed": 42,
+  "algorithm": "Ridge Regression (Trained on 26 Real Catalog + 480 Synthetic Records)",
+  "dataset": {
+    "name": "Chhattisgarh Machinery Catalog + Synthetic Seasonal Rate Expansion",
+    "source": "backend/app/data/machines_snapshot.json (n=26) + backend/datasets/equipment_pricing/synthetic_equipment_rates.csv",
+    "real_catalog_samples": 26,
+    "synthetic_samples": 480,
+    "total_samples": 506,
+    "train_samples": 404,
+    "test_samples": 102
+  },
+  "metrics": {
+    "mae": 47.3,
+    "rmse": 70.0,
+    "r2": 0.976,
+    "mae_hour_inr": 47.3,
+    "rmse_hour_inr": 70.0,
+    "mae_acre_inr": 93.4,
+    "rmse_acre_inr": 129.4
+  },
+  "model_comparison": [
+    {
+      "model": "Ridge Regression",
+      "mae_hour_inr": 47.3,
+      "rmse_hour_inr": 70.0,
+      "mae_acre_inr": 93.4,
+      "rmse_acre_inr": 129.4,
+      "r2_avg": 0.976
+    },
+    {
+      "model": "Random Forest Regressor",
+      "mae_hour_inr": 54.3,
+      "rmse_hour_inr": 73.1,
+      "mae_acre_inr": 116.8,
+      "rmse_acre_inr": 151.1,
+      "r2_avg": 0.97
+    },
+    {
+      "model": "Gradient Boosting Regressor",
+      "mae_hour_inr": 49.8,
+      "rmse_hour_inr": 75.6,
+      "mae_acre_inr": 102.3,
+      "rmse_acre_inr": 132.2,
+      "r2_avg": 0.9737
+    }
+  ],
+  "limitations": [
+    "SYNTHETIC-AUGMENTED: Real marketplace has only 26 machines; 480 synthetic district/season variations were added around those real medians.",
+    "Suggested rates include explicit \u00b1 MAE error bands and remain purely advisory for owners."
+  ]
+}

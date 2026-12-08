@@ -3,19 +3,20 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, CirclePlus, Compass, Pause, Play, ShieldCheck, Tractor } from "lucide-react";
 import SmartImage from "@/components/ui/SmartImage";
 import CgMap from "@/components/map/CgMap";
+import { resolveImage } from "@/lib/imageManifest";
 import { useI18n } from "@/lib/i18n";
 
 const COLLAGE = [
-  { src: "/images/tractor.jpg", label: "Tractor • Patan, Durg" },
-  { src: "/images/transplanter.jpg", label: "Paddy Transplanter • Kurud" },
-  { src: "/images/harvester.jpg", label: "Combine Harvester • Raipur" },
-  { src: "/images/drone.jpg", label: "Agri-Spray Drone • Arang" },
-  { src: "/images/paddy-field.jpg", label: "Dhan Katora • Chhattisgarh" },
-  { src: "/images/mahua.jpg", label: "Van-Mitra • Bastar" },
+  { imageId: "hero-tractor", label: "Tractor • Patan, Durg" },
+  { imageId: "hero-transplanter", label: "Paddy Transplanter • Kurud" },
+  { imageId: "hero-harvester", label: "Combine Harvester • Raipur" },
+  { imageId: "hero-drone", label: "Agri-Spray Drone • Arang" },
+  { imageId: "hero-dhan-katora", label: "Dhan Katora • Chhattisgarh" },
+  { imageId: "hero-van-mitra", label: "Van-Mitra • Bastar" },
 ];
 
 export default function Hero() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const canvasRef = useRef(null);
   const [paused, setPaused] = useState(false);
   const [tick, setTick] = useState(0);
@@ -93,11 +94,11 @@ export default function Hero() {
             {t("home.greet")}
           </span>
 
-          <h1 className="font-display text-[38px] leading-[1.1] tracking-tight sm:text-[48px] lg:text-[54px]">
+          <h1 className="font-display text-[32px] leading-[1.12] tracking-tight sm:text-[40px] lg:text-[44px]">
             {t("home.title")}
           </h1>
 
-          <p className="line-clamp-2 max-w-xl text-[16px] leading-relaxed text-[#FDF6E3]/85">
+          <p className="max-w-xl text-[15.5px] leading-relaxed text-[#FDF6E3]/85">
             {t("home.sub")}
           </p>
 
@@ -131,17 +132,27 @@ export default function Hero() {
         {/* Right rotating 2x2 real-photo collage + Pause/Play in bottom-right corner */}
         <div className="relative">
           <div className="grid grid-cols-2 gap-3">
-            {visibleTiles.map((tile, idx) => (
-              <div
-                key={`${tile.src}-${idx}`}
-                className="img-zoom relative overflow-hidden rounded-2xl border border-white/20 bg-black/30 shadow-xl transition-opacity duration-500"
-              >
-                <SmartImage src={tile.src} alt={tile.label} className="aspect-[4/3] w-full" />
-                <span className="absolute bottom-2 left-2 rounded-full bg-black/70 px-2.5 py-0.5 text-[11px] font-bold text-[#FDF6E3] backdrop-blur">
-                  {tile.label}
-                </span>
-              </div>
-            ))}
+            {visibleTiles.map((tile, idx) => {
+              const resolved = resolveImage(tile.imageId, lang);
+              return (
+                <div
+                  key={`${tile.imageId}-${idx}`}
+                  className="img-zoom relative overflow-hidden rounded-2xl border border-white/20 bg-black/30 shadow-xl transition-opacity duration-500"
+                >
+                  <SmartImage
+                    imageId={tile.imageId}
+                    src={resolved.src}
+                    alt={resolved.alt || tile.label}
+                    itemTitle={tile.label}
+                    priority
+                    className="aspect-[4/3] w-full"
+                  />
+                  <span className="absolute bottom-2 left-2 rounded-full bg-black/70 px-2.5 py-0.5 text-[11px] font-bold text-[#FDF6E3] backdrop-blur">
+                    {tile.label}
+                  </span>
+                </div>
+              );
+            })}
           </div>
           <button
             type="button"

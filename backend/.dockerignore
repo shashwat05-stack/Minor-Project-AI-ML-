@@ -1,0 +1,11 @@
+.venv
+__pycache__
+*.pyc
+datasets
+models/disease/model.keras
+models/disease/model.tflite
+data/prediction_history.db
+tests
+.pytest_cache
+notebooks
+training

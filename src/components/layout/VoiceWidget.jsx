@@ -4,8 +4,14 @@ import { Mic, X, Volume2, Loader2, Sparkles } from "lucide-react";
 import { useI18n, SPEECH_LANG } from "@/lib/i18n";
 import { useApp } from "@/lib/AppContext";
 import { DISTRICTS } from "@/lib/demoData";
+import { mlApi } from "@/lib/api";
 
 const ROUTES = [
+  { to: "/ai", search: { tab: "crop" }, keys: ["फसल सुझाव", "फसल सलाह", "crop recommend", "crop advice", "crop suggestion"], labelKey: "ai.tab.crop" },
+  { to: "/ai", search: { tab: "disease" }, keys: ["रोग जांच", "रोग जाँच", "रोग", "disease check", "disease detection"], labelKey: "ai.tab.disease" },
+  { to: "/ai", search: { tab: "yield" }, keys: ["उपज अनुमान", "उपज", "पैदावार", "yield", "harvest estimate"], labelKey: "ai.tab.yield" },
+  { to: "/ai", search: { tab: "equipment" }, keys: ["मशीन सुझाव", "मशीन सलाह", "equipment finder", "machine advice"], labelKey: "ai.tab.equipment" },
+  { to: "/ai", search: { tab: "history" }, keys: ["पिछले परिणाम", "पुरान जांच", "prediction history", "गियान", "इंटेलिजेंस"], labelKey: "nav.ai" },
   { to: "/mandi", keys: ["मंडी", "भाव", "mandi", "rate", "दाम"], labelKey: "nav.mandi" },
   { to: "/yojana", keys: ["योजना", "सरकारी", "सब्सिडी", "scheme", "subsidy"], labelKey: "nav.yojana" },
   { to: "/chaupal", keys: ["चौपाल", "गोठ", "समस्या", "chaupal", "issue"], labelKey: "nav.chaupal" },
@@ -25,6 +31,8 @@ export default function VoiceWidget() {
   const [listening, setListening] = useState(false);
   const [heard, setHeard] = useState("");
   const [reply, setReply] = useState("");
+  const [nlpNote, setNlpNote] = useState("");
+  const [typedQuery, setTypedQuery] = useState("");
   const [typing, setTyping] = useState(false);
   const recRef = useRef(null);
 
@@ -42,26 +50,76 @@ export default function VoiceWidget() {
     if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
   }, []);
 
-  const runIntent = (text) => {
-    const q = text.toLowerCase();
-    const found = DISTRICTS.find(
-      (d) => q.includes(d.name.toLowerCase()) || q.includes(d.hi) || q.includes(d.id)
-    );
-    const route = ROUTES.find((r) => r.keys.some((k) => q.includes(k)));
+  const runIntent = async (text) => {
+    const q = (text || "").toLowerCase();
+    setNlpNote("");
+    let target = null;
+    let detectedDistrictId = null;
+    let detectedDistrictName = null;
 
-    if (!route && !found) {
-      setReply(t("voice.noUnderstand"));
-      speak(t("voice.noUnderstand"));
-      return;
+    try {
+      const nlp = await mlApi.classifyVoiceIntent(text);
+      if (nlp?.route) {
+        target = {
+          to: nlp.route,
+          ...(nlp.search_tab ? { search: { tab: nlp.search_tab } } : {}),
+          labelKey: nlp.label_key || "nav.rent",
+        };
+        detectedDistrictId = nlp.detected_district_id;
+        detectedDistrictName = nlp.detected_district_name;
+        setNlpNote(
+          nlp.used_fallback
+            ? `Keyword fallback • ${nlp.intent}`
+            : `TF-IDF NLP • ${nlp.intent} (${Math.round((nlp.confidence || 0) * 100)}%)`
+        );
+      }
+    } catch {
+      // Offline fallback to local substring rules
+      setNlpNote("Offline keyword fallback");
     }
-    if (found) setDistrict(found.id);
-    const target = route || ROUTES[ROUTES.length - 1];
-    const label = t(target.labelKey) + (found ? ` • ${found.name}` : "");
-    setReply(t("voice.opened", { x: label }));
+
+    if (!target) {
+      const found = DISTRICTS.find(
+        (d) => q.includes(d.name.toLowerCase()) || q.includes(d.hi) || q.includes(d.id)
+      );
+      const route = ROUTES.find((r) => r.keys.some((k) => q.includes(k)));
+      if (!route && !found) {
+        setReply(t("voice.noUnderstand"));
+        speak(t("voice.noUnderstand"));
+        return;
+      }
+      if (found) {
+        detectedDistrictId = found.id;
+        detectedDistrictName = found.name;
+      }
+      target = route || ROUTES[ROUTES.length - 1];
+    }
+
+    if (detectedDistrictId) setDistrict(detectedDistrictId);
+    let label = t(target.labelKey) + (detectedDistrictName ? ` • ${detectedDistrictName}` : "");
+    if (target.to === "/mausam") {
+      try {
+        const w = await mlApi.getWeatherForecast({ district: detectedDistrictId || "durg", days: 3 });
+        const today = w?.daily?.[0];
+        const dName = lang === "en" ? w?.district?.name : w?.district?.hi;
+        if (w?.current && today) {
+          const msg =
+            lang === "hi"
+              ? `${dName} में अभी ${w.current.temp_c}°C है, आज संभावित बारिश ${today.precip_sum_mm} mm (${today.imd_category?.label_hi || ""})।`
+              : lang === "cg"
+                ? `${dName} म अभी ${w.current.temp_c}°C हवय, आज बरसा ${today.precip_sum_mm} mm (${today.imd_category?.label_cg || ""})।`
+                : `${w.district.name}: ${w.current.temp_c}°C now, today rain ${today.precip_sum_mm} mm (${today.imd_category?.label_en || ""}).`;
+          label = msg;
+        }
+      } catch {
+        // Navigate directly even if offline
+      }
+    }
+    setReply(target.to === "/mausam" ? label : t("voice.opened", { x: label }));
     speak(label);
     setTimeout(() => {
       setOpen(false);
-      navigate({ to: target.to });
+      navigate({ to: target.to, ...(target.search ? { search: target.search } : {}) });
     }, 900);
   };
 
@@ -125,10 +183,33 @@ export default function VoiceWidget() {
           <div className="mb-2 min-h-[56px] rounded-xl bg-secondary p-2.5 text-sm text-forest">
             {heard ? <p className="font-semibold">“{heard}”</p> : <p className="text-forest/60">{t("voice.listening")}</p>}
             {reply && <p className="mt-1 text-[13px] font-medium text-forest-mid">{reply}</p>}
+            {nlpNote && <p className="mt-1 text-[10.5px] font-bold uppercase tracking-wide text-forest/60">{nlpNote}</p>}
           </div>
 
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!typedQuery.trim()) return;
+              setHeard(typedQuery.trim());
+              runIntent(typedQuery.trim());
+            }}
+            className="mb-2 flex gap-1.5"
+          >
+            <input
+              type="text"
+              value={typedQuery}
+              onChange={(e) => setTypedQuery(e.target.value)}
+              placeholder="हिंदी / छत्तीसगढ़ी / English कमांड लिखें..."
+              aria-label="Type voice command"
+              className="min-h-9 flex-1 rounded-lg border border-forest/20 px-2.5 text-[12px] text-forest"
+            />
+            <button type="submit" className="rounded-lg bg-gold px-2.5 text-[12px] font-bold text-forest">
+              Go
+            </button>
+          </form>
+
           <div className="mb-2 flex flex-wrap gap-1.5">
-            {["voice.r1", "voice.r2", "voice.r3"].map((k) => (
+            {["voice.aiCrop", "voice.aiDisease", "voice.aiYield", "voice.aiEquip", "voice.r1", "voice.r2", "voice.r3"].map((k) => (
               <button
                 key={k}
                 onClick={() => { setHeard(t(k)); runIntent(t(k)); }}

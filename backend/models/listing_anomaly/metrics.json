@@ -1,0 +1,26 @@
+{
+  "model_name": "listing_anomaly_detector",
+  "model_version": "anomaly-if-v1.0.0",
+  "status": "TRAINED",
+  "label": "Anomaly Detection (Admin Review Only)",
+  "training_date": "2026-12-05T18:03:06.053973+00:00",
+  "random_seed": 42,
+  "algorithm": "Isolation Forest + Per-Type Statistical Ratio & Duplicate RC Rules",
+  "dataset": {
+    "name": "Kisan Sangwari Real Marketplace Catalog Snapshot (src/lib/machineSeed.js)",
+    "source": "backend/app/data/machines_snapshot.json",
+    "total_samples": 26
+  },
+  "metrics": {
+    "catalog_listings_profiled": 26,
+    "isolation_forest_flagged_baseline": 4,
+    "min_decision_score": -0.1143,
+    "median_hour_rate": 665.0,
+    "median_acre_rate": 1350.0
+  },
+  "limitations": [
+    "Anomaly detection only \u2014 high seasonal rates or heavy harvesters (e.g. 101 HP Combine Harvester) can look unusual statistically without being fraudulent.",
+    "Catalog baseline has only 16 real listings, so duplicate RC checks and per-machine-type deviation rules reinforce Isolation Forest.",
+    "Displayed strictly inside Admin Review so farmers are not shown unverified fraud alarms."
+  ]
+}

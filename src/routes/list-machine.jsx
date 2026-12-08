@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, CircleCheckBig, Loader2, Upload, ShieldCheck } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleCheckBig, Loader2, Upload, ShieldCheck, Sparkles } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useApp } from "@/lib/AppContext";
 import { createLocalRecord } from "@/lib/localData";
 import { DISTRICTS, MACHINE_TYPES } from "@/lib/demoData";
+import { mlApi } from "@/lib/api";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/list-machine")({
@@ -23,6 +24,9 @@ function ListMachine() {
   const [done, setDone] = useState(false);
   const [photo, setPhoto] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [season, setSeason] = useState("Kharif");
+  const [priceLoading, setPriceLoading] = useState(false);
+  const [priceHint, setPriceHint] = useState(null);
 
   const [form, setForm] = useState({
     type: "Tractor", name: "", hp: 45, year: 2022, rc: "", village: "", district: "durg",
@@ -64,7 +68,7 @@ function ListMachine() {
     setSaving(true);
     try {
       createLocalRecord("machines", {
-        type: form.type, name: form.name, hi: form.name, model: form.name, hp: Number(form.hp),
+        type: form.type, name: form.name, hi: form.name, model: form.name, regNumber: form.rc, hp: Number(form.hp),
         year: Number(form.year), fuel: "Diesel", district: form.district, districtName,
         village: form.village || persona.village, owner: persona.name, ownerVerified: form.chc,
         rating: 0, reviews: 0, priceHour: Number(form.priceHour), priceAcre: Number(form.priceAcre),
@@ -158,6 +162,72 @@ function ListMachine() {
                   <input id="vg" value={form.village} onChange={(e) => set("village", e.target.value)} placeholder={persona.village} className="min-h-12 w-full rounded-xl border border-forest/15 px-3 text-[14px] text-forest" />
                 </div>
               </div>
+              <div className="rounded-xl border border-forest/15 bg-secondary/45 p-3 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[12px] font-extrabold text-forest">Fair Rent Price Advisor</span>
+                    <select
+                      value={season}
+                      onChange={(e) => setSeason(e.target.value)}
+                      aria-label="Season"
+                      className="rounded-lg border border-forest/15 bg-white px-2 py-1 text-[11.5px] font-bold text-forest"
+                    >
+                      <option value="Kharif">Kharif</option>
+                      <option value="Rabi">Rabi</option>
+                      <option value="Zaid">Zaid</option>
+                    </select>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={priceLoading}
+                    onClick={async () => {
+                      setPriceLoading(true);
+                      try {
+                        const res = await mlApi.suggestRentPrice({
+                          machine_type: form.type,
+                          hp: Number(form.hp) || 35,
+                          district: districtName,
+                          season,
+                          operator: form.operator,
+                          fuel_included: form.fuelIncluded,
+                        });
+                        setPriceHint(res);
+                      } catch (err) {
+                        toast.error(err?.message || "Could not fetch suggested rate.");
+                      } finally {
+                        setPriceLoading(false);
+                      }
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg bg-gold px-2.5 py-1.5 text-[11.5px] font-extrabold text-forest"
+                  >
+                    {priceLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                    Suggest Fair Rate
+                  </button>
+                </div>
+                {priceHint && (
+                  <div className="rounded-lg bg-white p-2.5 text-[11.5px] text-forest border border-forest/10 space-y-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span>
+                        Suggested: <strong>₹{priceHint.suggested_price_hour}/hr</strong> (±₹{priceHint.hour_error_margin}) •{" "}
+                        <strong>₹{priceHint.suggested_price_acre}/acre</strong> (±₹{priceHint.acre_error_margin})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          set("priceHour", priceHint.suggested_price_hour);
+                          set("priceAcre", priceHint.suggested_price_acre);
+                          toast.success("Applied suggested fair rates");
+                        }}
+                        className="rounded-md bg-forest px-2 py-1 text-[11px] font-bold text-[#FDF6E3]"
+                      >
+                        Apply
+                      </button>
+                    </div>
+                    <p className="text-[10.5px] text-forest/65">{priceHint.disclaimer}</p>
+                  </div>
+                )}
+              </div>
+
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label htmlFor="ph" className="mb-1 block text-[12.5px] font-bold text-forest">₹ {t("common.perHour")}</label>

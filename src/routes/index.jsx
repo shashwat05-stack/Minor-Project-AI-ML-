@@ -1,18 +1,20 @@
-import { Component, Suspense, lazy, useMemo, useState } from "react";
+import { Component, Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
-  ArrowRight, CalendarDays, CloudRain, Globe, Info, Mic, RefreshCw,
-  ShieldCheck, Smartphone, Tractor, TrendingUp, Video, Wallet, WifiOff,
+  ArrowRight, BarChart3, CalendarDays, CloudRain, Globe, Info, Mic, RefreshCw,
+  ShieldCheck, Smartphone, Sparkles, Sprout, Stethoscope, Tractor, TrendingUp, Video, Wallet, WifiOff,
 } from "lucide-react";
 import Hero from "@/components/home/Hero";
 import CivicPulse from "@/components/home/CivicPulse";
 import MachineCard from "@/components/machines/MachineCard";
 import SmartImage from "@/components/ui/SmartImage";
+import { resolveImage } from "@/lib/imageManifest";
 import { useMachines } from "@/lib/useMachines";
 import { useApp } from "@/lib/AppContext";
 import { useI18n } from "@/lib/i18n";
 import { MAP_DISTRICTS } from "@/lib/cgMapData";
-import { PERSONAS, PRODUCTS, PICK, getWeatherForDistrict } from "@/lib/demoData";
+import { PERSONAS, PRODUCTS, PICK } from "@/lib/demoData";
+import { mlApi } from "@/lib/api";
 import { buildInstallments, calcEstimate, downPercentFor } from "@/lib/installments";
 import { fmtDate, inr } from "@/lib/format";
 
@@ -88,9 +90,22 @@ function Home() {
 
   const [acres, setAcres] = useState(3);
   const [planCount, setPlanCount] = useState(3);
+  const [stormAlert, setStormAlert] = useState(false);
 
-  const weather = useMemo(() => getWeatherForDistrict(district), [district]);
-  const stormAlert = weather.days.some((d) => d.rain > 50);
+  useEffect(() => {
+    let cancelled = false;
+    mlApi
+      .getWeatherForecast({ district: district || "durg", days: 3 })
+      .then((res) => {
+        if (!cancelled) setStormAlert(Boolean(res?.storm_alert_active));
+      })
+      .catch(() => {
+        if (!cancelled) setStormAlert(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [district]);
 
   const calcMachine = useMemo(() => machines.find((m) => m.installments) || machines[0], [machines]);
   const est = calcMachine ? calcEstimate(calcMachine, { acres }) : null;
@@ -195,10 +210,11 @@ function Home() {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {PRODUCTS.slice(0, 4).map((p) => {
                 const title = PICK(lang, p.name, p.hi, p.cg);
+                const resolved = resolveImage(p.imageId, lang);
                 return (
                   <Link key={p.id} to="/kisan-bazaar" className="hover-lift overflow-hidden rounded-2xl border border-forest/12 bg-white shadow-sm">
                     <div className="img-zoom">
-                      <SmartImage src={p.image} alt={title} className="h-36 w-full" />
+                      <SmartImage imageId={p.imageId} src={resolved.src} alt={resolved.alt || title} itemTitle={title} category={p.category} fallbackLabel={p.category} className="aspect-[4/3] w-full" />
                     </div>
                     <div className="p-3.5">
                       <p className="line-clamp-1 text-[14px] font-bold text-forest">{title}</p>
@@ -211,10 +227,63 @@ function Home() {
             </div>
           </section>
 
-          {/* 8. Fasal Doctor AI Compact Strip */}
+          {/* 8. AI Krishi Intelligence Spotlight + Fasal Doctor AI Strip */}
+          <section className="rounded-2xl border border-forest/15 bg-gradient-to-br from-[#133316] to-[#1E4B22] p-5 text-[#FDF6E3] shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-gold px-2.5 py-0.5 text-[11px] font-extrabold text-forest">
+                  <Sparkles className="h-3.5 w-3.5" /> {t("ai.homeTag")}
+                </span>
+                <h2 className="mt-1.5 font-display text-[24px] leading-tight sm:text-[28px]">
+                  {t("ai.title")}
+                </h2>
+                <p className="mt-1 max-w-2xl text-[13.5px] text-[#FDF6E3]/80">{t("ai.sub")}</p>
+              </div>
+              <Link
+                to="/ai"
+                search={{ tab: "crop" }}
+                className="hover-lift inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-gold px-4 text-[13.5px] font-extrabold text-forest"
+              >
+                {t("ai.homeCta")} <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+
+            <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                { tab: "crop", icon: Sprout, title: "ai.tab.crop", desc: "ai.crop.sub" },
+                { tab: "disease", icon: Stethoscope, title: "ai.tab.disease", desc: "ai.disease.sub" },
+                { tab: "yield", icon: BarChart3, title: "ai.tab.yield", desc: "ai.yield.sub" },
+                { tab: "equipment", icon: Tractor, title: "ai.tab.equipment", desc: "ai.equip.sub" },
+              ].map((card) => {
+                const Icon = card.icon;
+                return (
+                  <Link
+                    key={card.tab}
+                    to="/ai"
+                    search={{ tab: card.tab }}
+                    className="group rounded-xl border border-white/15 bg-white/10 p-3.5 transition hover:bg-white/15"
+                  >
+                    <div className="flex items-center gap-2 text-gold font-bold text-[14px]">
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span>{t(card.title)}</span>
+                    </div>
+                    <p className="mt-1 line-clamp-2 text-[12px] text-[#FDF6E3]/80">{t(card.desc)}</p>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+
           <section className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-forest/15 bg-white p-5 shadow-sm sm:flex-row">
             <div className="flex items-center gap-4">
-              <SmartImage src="/images/paddy-field.jpg" alt="Fasal Doctor AI crop check" className="h-20 w-28 shrink-0 rounded-xl" />
+              <SmartImage
+                imageId="home-fasal-doctor"
+                src={resolveImage("home-fasal-doctor", lang).src}
+                alt={resolveImage("home-fasal-doctor", lang).alt || "Fasal Doctor AI crop check"}
+                itemTitle="Fasal Doctor AI"
+                category="mandi"
+                className="aspect-[4/3] w-28 shrink-0 rounded-xl"
+              />
               <div>
                 <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-[13px] font-bold text-teal-800">
                   <Video className="h-3.5 w-3.5" /> Fasal Doctor AI

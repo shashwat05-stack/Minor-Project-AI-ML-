@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  Accessibility, Bell, ChevronDown, ChevronRight, CirclePlus, CloudRain,
+  Accessibility, Activity, Bell, ChevronDown, ChevronRight, CirclePlus, CloudRain,
   Globe, House, Info, Landmark, LogIn, LogOut, MessageCircle, Moon, Search,
-  ShieldCheck, ShoppingBasket, Sprout, Sun, Tractor, User, Users, Video, ClipboardList,
+  ShieldCheck, ShoppingBasket, Sparkles, Sprout, Sun, Tractor, User, Users, Video, ClipboardList,
 } from "lucide-react";
 import Logo from "@/components/Logo";
 import FarmerAvatar from "@/components/FarmerAvatar";
@@ -22,12 +22,14 @@ import {
 const PRIMARY_NAV = [
   { to: "/", key: "nav.home", icon: House },
   { to: "/rent", key: "nav.rent", icon: Tractor },
+  { to: "/ai", key: "nav.ai", icon: Sparkles },
   { to: "/bookings", key: "nav.bookings", icon: ClipboardList },
   { to: "/fasal-doctor", key: "nav.doctor", icon: Video },
   { to: "/kisan-bazaar", key: "nav.bazaar", icon: ShoppingBasket },
 ];
 
 const MORE_NAV = [
+  { to: "/model-performance", key: "ai.tab.performance", icon: Activity },
   { to: "/list-machine", key: "nav.list", icon: CirclePlus },
   { to: "/yojana", key: "nav.yojana", icon: Landmark },
   { to: "/mandi", key: "nav.mandi", icon: Sprout },
@@ -74,7 +76,12 @@ export default function Header() {
   const [reduceMotion, setReduceMotion] = useState(false);
 
   const unread = notifications.filter((n) => n.unread).length;
-  const isActive = (to) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
+  const cleanPath = (p) => (p === "/" ? "/" : p.replace(/\/+$/, ""));
+  const isActive = (to) => {
+    const cur = cleanPath(pathname);
+    const tgt = cleanPath(to);
+    return tgt === "/" ? cur === "/" : cur === tgt || cur.startsWith(`${tgt}/`);
+  };
 
   useEffect(() => {
     document.documentElement.style.fontSize = `${fontScale}px`;
@@ -180,10 +187,10 @@ export default function Header() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`nav-lift flex shrink-0 items-center gap-2 rounded-lg border-b-2 px-2.5 py-2 text-[13px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
+                  className={`nav-lift flex shrink-0 items-center gap-2 rounded-lg border-b-2 px-2.5 py-2 text-[13px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
                     active
-                      ? "border-gold bg-forest/[0.06] text-forest"
-                      : "border-transparent text-forest/75 hover:text-forest"
+                      ? "border-gold bg-forest/[0.08] font-bold text-forest"
+                      : "border-transparent font-medium text-forest/70 hover:bg-secondary/60 hover:text-forest"
                   }`}
                 >
                   <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
@@ -202,7 +209,11 @@ export default function Header() {
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="nav-lift flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-2 text-[13px] font-semibold text-forest/75 hover:text-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                  className={`nav-lift flex shrink-0 items-center gap-1 rounded-lg border-b-2 px-2.5 py-2 text-[13px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
+                    MORE_NAV.some((item) => isActive(item.to))
+                      ? "border-gold bg-forest/[0.08] font-bold text-forest"
+                      : "border-transparent font-medium text-forest/70 hover:bg-secondary/60 hover:text-forest"
+                  }`}
                 >
                   {t("nav.more")} <ChevronDown className="h-3.5 w-3.5" />
                 </button>
@@ -210,9 +221,15 @@ export default function Header() {
               <DropdownMenuContent align="start" className="w-56">
                 {MORE_NAV.map((item) => {
                   const Icon = item.icon;
+                  const active = isActive(item.to);
                   return (
                     <DropdownMenuItem key={item.to} asChild>
-                      <Link to={item.to} className="flex items-center gap-2 text-[13px] font-semibold text-forest">
+                      <Link
+                        to={item.to}
+                        className={`flex items-center gap-2 text-[13px] ${
+                          active ? "bg-forest/[0.08] font-bold text-forest" : "font-semibold text-forest/85"
+                        }`}
+                      >
                         <Icon className="h-[18px] w-[18px] text-forest/75" />
                         <span>{t(item.key)}</span>
                       </Link>

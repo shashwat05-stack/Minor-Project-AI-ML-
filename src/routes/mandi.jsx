@@ -3,8 +3,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { MapPin, Volume2, Share2, TrendingUp, TrendingDown, Minus, Plus, TriangleAlert } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useApp } from "@/lib/AppContext";
-import { DISTRICTS, MANDI_RATES, FOREST_RATES, LEASE_RATES, PICK } from "@/lib/demoData";
+import { DISTRICTS, MANDI_RATES, FOREST_RATES, LEASE_RATES, MANDI_META, PICK } from "@/lib/demoData";
+import MandiPriceForecastPanel from "@/components/mandi/MandiPriceForecastPanel";
 import SmartImage from "@/components/ui/SmartImage";
+import { resolveImage } from "@/lib/imageManifest";
 import { speak, waShare } from "@/lib/speech";
 import { inr } from "@/lib/format";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -54,40 +56,56 @@ function Mandi() {
       </div>
 
       <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-        {[["rates", "mandi.rates"], ["forest", "mandi.forest"], ["lease", "mandi.lease"]].map(([id, key]) => (
+        {[["rates", t("mandi.rates")], ["forecast", PICK(lang, "AI Price Forecast", "AI भाव अनुमान", "AI भाव अनुमान")], ["forest", t("mandi.forest")], ["lease", t("mandi.lease")]].map(([id, label]) => (
           <button
             key={id}
             onClick={() => setTab(id)}
             aria-pressed={tab === id}
             className={`min-h-11 shrink-0 rounded-full px-3.5 text-[12.5px] font-bold ${tab === id ? "bg-forest text-[#FDF6E3]" : "border border-forest/15 bg-white text-forest"}`}
           >
-            {t(key)}
+            {label}
           </button>
         ))}
       </div>
 
+      {tab === "forecast" && (
+        <div className="mt-3">
+          <MandiPriceForecastPanel />
+        </div>
+      )}
+
       <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
         {tab === "rates" && MANDI_RATES.map((r) => {
           const title = PICK(lang, r.crop, r.hi, r.cg);
+          const resolved = resolveImage(r.imageId, lang);
+          const mspText = r.msp != null ? `${t("mandi.msp")} (${r.mspSeason || "KMS"}): ${inr(r.msp)}` : (r.mspNote || "No MSP");
           return (
-            <article key={r.id} className="overflow-hidden rounded-2xl border border-forest/12 bg-white transition hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-md">
-              {r.image && (
-                <div className="img-zoom">
-                  <SmartImage src={r.image} alt={title} fallbackLabel={r.crop} className="h-32 w-full" />
-                </div>
-              )}
-              <div className="p-3.5">
+            <article key={r.id} className="flex flex-col overflow-hidden rounded-2xl border border-forest/12 bg-white transition hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-md">
+              <div className="img-zoom">
+                <SmartImage
+                  imageId={r.imageId}
+                  src={resolved.src}
+                  alt={resolved.alt || title}
+                  itemTitle={title}
+                  category="mandi"
+                  fallbackLabel={r.crop}
+                  className="aspect-[4/3] w-full"
+                />
+              </div>
+              <div className="flex flex-1 flex-col p-3.5">
                 <div className="flex items-start justify-between">
                   <div>
                     <p className="text-[14px] font-extrabold text-forest">{title}</p>
-                    <p className="text-[11px] text-forest/50">{t("mandi.q")}</p>
+                    <p className="text-[11px] text-forest/50">{t("mandi.q")} • sample local rate</p>
                   </div>
                   <Trend dir={r.trend} />
                 </div>
                 <p className="mt-1.5 text-[22px] font-extrabold leading-none text-forest">{inr(r.local)}</p>
-                <p className="text-[11.5px] text-forest/55">{t("mandi.msp")}: {inr(r.msp)}</p>
-                <p className="mt-1 text-[11px] font-semibold text-[#166534]">{t("mandi.by", { n: r.reports })}</p>
-                <CardActions onListen={() => readAll(`${title}, ${r.local} rupees per quintal. MSP ${r.msp}`)} share={`🌾 ${title}: ₹${r.local}/${t("mandi.q")} • MSP ₹${r.msp}`} />
+                <p className="mt-0.5 text-[11.5px] font-semibold text-forest/65">{mspText}</p>
+                <p className="mt-1 text-[11px] font-semibold text-[#166534]">Verified by {r.reports} farmers (demo)</p>
+                <div className="mt-auto pt-1">
+                  <CardActions onListen={() => readAll(`${title}, ${r.local} rupees per quintal. ${r.msp != null ? `MSP ${r.msp}` : "No official MSP"}`)} share={`🌾 ${title}: ₹${r.local}/${t("mandi.q")} • ${r.msp != null ? `MSP ₹${r.msp}` : "No MSP"}`} />
+                </div>
               </div>
             </article>
           );
@@ -95,19 +113,28 @@ function Mandi() {
 
         {tab === "forest" && FOREST_RATES.map((r) => {
           const title = PICK(lang, r.crop, r.hi, r.cg);
+          const resolved = resolveImage(r.imageId, lang);
           return (
-            <article key={r.id} className="overflow-hidden rounded-2xl border border-forest/12 bg-white transition hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-md">
-              {r.image && (
-                <div className="img-zoom">
-                  <SmartImage src={r.image} alt={title} fallbackLabel={r.crop} className="h-32 w-full" />
-                </div>
-              )}
-              <div className="p-3.5">
+            <article key={r.id} className="flex flex-col overflow-hidden rounded-2xl border border-forest/12 bg-white transition hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-md">
+              <div className="img-zoom">
+                <SmartImage
+                  imageId={r.imageId}
+                  src={resolved.src}
+                  alt={resolved.alt || title}
+                  itemTitle={title}
+                  category="mandi"
+                  fallbackLabel={r.crop}
+                  className="aspect-[4/3] w-full"
+                />
+              </div>
+              <div className="flex flex-1 flex-col p-3.5">
                 <p className="text-[14px] font-extrabold text-forest">{title}</p>
                 <p className="mt-1.5 text-[22px] font-extrabold leading-none text-forest">{inr(r.local)}<span className="text-[11px] font-semibold text-forest/55"> / {r.unit}</span></p>
-                <p className="mt-1 text-[11px] font-semibold text-[#166534]">{t("mandi.by", { n: r.reports })}</p>
-                <p className="mt-1 rounded-lg bg-secondary px-2 py-1 text-[11px] text-forest/60">Van-Patta (IFR / CFR) holders get the collection rate directly.</p>
-                <CardActions onListen={() => readAll(`${title}, ${r.local} rupees per ${r.unit}`)} share={`🌿 ${title}: ₹${r.local}/${r.unit}`} />
+                <p className="mt-1 text-[11px] font-semibold text-[#166534]">Verified by {r.reports} farmers (demo) • sample rate</p>
+                <p className="mt-1 rounded-lg bg-secondary px-2 py-1 text-[11px] text-forest/60">Van-Patta (IFR / CFR) holders get collection support rates directly.</p>
+                <div className="mt-auto pt-1">
+                  <CardActions onListen={() => readAll(`${title}, ${r.local} rupees per ${r.unit}`)} share={`🌿 ${title}: ₹${r.local}/${r.unit}`} />
+                </div>
               </div>
             </article>
           );
@@ -115,14 +142,17 @@ function Mandi() {
 
         {tab === "lease" && LEASE_RATES.map((r) => (
           <article key={r.id} className="rounded-2xl border border-forest/12 bg-white p-3.5">
-            <p className="text-[14px] font-extrabold text-forest">{lang === "en" ? r.label : r.hi}</p>
+            <p className="text-[14px] font-extrabold text-forest">{PICK(lang, r.label, r.hi, r.cg)}</p>
             <p className="mt-1.5 text-[22px] font-extrabold leading-none text-forest">{inr(r.rate)}</p>
             <p className="text-[11.5px] text-forest/55">{r.unit}</p>
-            <p className="mt-1 text-[11px] font-semibold text-[#166534]">{t("mandi.by", { n: r.reports })}</p>
+            <p className="mt-1 text-[11px] font-semibold text-[#166534]">Verified by {r.reports} farmers (demo)</p>
             <CardActions onListen={() => readAll(`${r.label}, ${r.rate} rupees ${r.unit}`)} share={`🚜 ${r.label}: ₹${r.rate} ${r.unit}`} />
           </article>
         ))}
       </div>
+      <p className="mt-4 rounded-xl bg-secondary p-3 text-[11.5px] text-forest/70">
+        MSP Source: {MANDI_META.mspSource} (as of {MANDI_META.asOf}). {MANDI_META.localRatesNote}
+      </p>
     </div>
   );
 }

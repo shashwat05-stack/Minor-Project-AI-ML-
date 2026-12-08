@@ -1,0 +1,56 @@
+{
+  "model_name": "seasonal_rainfall",
+  "display_name": "Seasonal Rainfall Outlook (Chhattisgarh 1990\u20132025)",
+  "algorithm": "Gradient Boosting Regressor & Classifier vs SARIMA & Climatology Baseline",
+  "model_version": "seasonal-cg-v1.0.0",
+  "training_date": "2026-12-06T13:22:39+00:00",
+  "test_years": "2019\u20132025",
+  "dataset": {
+    "name": "Open-Meteo Historical Archive (ERA5 / ERA5-Land reanalysis) across 12 CG districts, 1990\u20132025",
+    "source": "https://archive-api.open-meteo.com/v1/archive",
+    "total_rows": 3360,
+    "train_rows": 2688,
+    "test_rows": 672
+  },
+  "metrics": {
+    "climatology_baseline_mae_mm": 47.48,
+    "mae_mm": 48.5,
+    "rmse_mm": 78.98,
+    "best_ml_model": "Seasonal Ridge (Lags + Fourier)",
+    "beats_climatology_baseline": false,
+    "tercile_accuracy": 0.3839,
+    "tercile_baseline_accuracy": 0.2143
+  },
+  "comparison_table": [
+    {
+      "model": "Climatology Baseline (1991\u20132018 mean)",
+      "mae_mm": 47.48,
+      "rmse_mm": 77.98
+    },
+    {
+      "model": "Seasonal Naive (Prev Year Month)",
+      "mae_mm": 65.65,
+      "rmse_mm": 107.68
+    },
+    {
+      "model": "SARIMA(1,0,0)(1,0,0,12)",
+      "mae_mm": 127.91,
+      "rmse_mm": 211.17
+    },
+    {
+      "model": "Seasonal Ridge (Lags + Fourier)",
+      "mae_mm": 48.5,
+      "rmse_mm": 78.98
+    },
+    {
+      "model": "Gradient Boosting Regressor",
+      "mae_mm": 49.86,
+      "rmse_mm": 81.3
+    }
+  ],
+  "limitations": [
+    "Honesty Check: Held-out 2019\u20132025 ML MAE (48.5 mm) DID NOT beat the historical Climatology Baseline (47.48 mm). Local lag rainfall alone cannot capture synoptic El Nino / Indian Ocean Dipole shifts, so Mausam defaults to 1990\u20132025 Climatology normals + tercile risk.",
+    "Reanalysis archive (ERA5 grid) smooths localized cloudbursts compared to IMD rain-gauge stations.",
+    "Provided as an indicative seasonal planning outlook only, never a deterministic weather forecast or insurance trigger."
+  ]
+}

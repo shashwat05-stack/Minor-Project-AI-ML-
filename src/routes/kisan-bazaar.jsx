@@ -6,7 +6,8 @@ import PrintedReceipt from "@/components/receipt/PrintedReceipt";
 import StatusActionButton from "@/components/ui/StatusActionButton";
 import { useI18n } from "@/lib/i18n";
 import { useApp } from "@/lib/AppContext";
-import { PRODUCTS, PICK } from "@/lib/demoData";
+import { PICK, PRODUCTS } from "@/lib/demoData";
+import { resolveImage } from "@/lib/imageManifest";
 import { createLocalRecord } from "@/lib/localData";
 import { speak } from "@/lib/speech";
 import { inr } from "@/lib/format";
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/kisan-bazaar")({
   component: KisanBazaar,
 });
 
-const CATS = ["All", "Fertiliser", "Seed", "Bio-pesticide", "Pesticide", "Organic"];
+const CATS = ["All", "Fertiliser", "Seed", "Bio-pesticide", "Pesticide", "Organic", "Tools"];
 
 function KisanBazaar() {
   const { t, lang } = useI18n();
@@ -141,13 +142,20 @@ function KisanBazaar() {
       <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((p) => {
           const title = PICK(lang, p.name, p.hi, p.cg);
+          const resolved = resolveImage(p.imageId, lang);
           return (
             <article key={p.id} className="flex flex-col overflow-hidden rounded-2xl border border-forest/12 bg-white transition hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-md">
-              {p.image && (
-                <div className="img-zoom">
-                  <SmartImage src={p.image} alt={title} fallbackLabel={p.category} className="h-36 w-full" />
-                </div>
-              )}
+              <div className="img-zoom">
+                <SmartImage
+                  imageId={p.imageId}
+                  src={resolved.src}
+                  alt={resolved.alt || title}
+                  itemTitle={title}
+                  category={p.category}
+                  fallbackLabel={p.category}
+                  className="aspect-[4/3] w-full"
+                />
+              </div>
               <div className="flex flex-1 flex-col p-3.5">
                 <div className="flex items-start justify-between gap-1">
                   <span className="rounded-full bg-secondary px-2 py-0.5 text-[10.5px] font-bold text-forest/60">{p.category}</span>
@@ -157,24 +165,35 @@ function KisanBazaar() {
                     <span className="rounded-full bg-gold/20 px-2 py-0.5 text-[10px] font-bold text-[#7A4A05]">Farmer surplus</span>
                   )}
                 </div>
-                <p className="mt-1.5 text-[13.5px] font-extrabold leading-snug text-forest">{title}</p>
-                <p className="text-[11.5px] text-forest/55">{p.dealer} • {p.crop}</p>
-                <p className="mt-1.5 text-[20px] font-extrabold leading-none text-forest">{inr(p.price)}<span className="text-[11px] font-semibold text-forest/50"> / {p.unit}</span></p>
-                <p className="text-[11px] text-forest/50">MRP cap {inr(p.mrp)} • {t("bazaar.stock")} {p.stock}</p>
+                <p className="mt-1.5 line-clamp-2 min-h-[2.35rem] text-[13.5px] font-extrabold leading-snug text-forest">{title}</p>
+                <p className="line-clamp-1 text-[11.5px] text-forest/55">{p.dealer} • {p.crop}</p>
 
-                {p.restricted && (
-                  <p className="mt-1.5 flex items-start gap-1 rounded-lg bg-[#FEF2F2] p-1.5 text-[10.5px] leading-snug text-[#7F1D1D]">
-                    <TriangleAlert className="mt-0.5 h-3 w-3 shrink-0" /> {t("bazaar.restricted")}
+                {p.activeIngredient && (
+                  <p className="mt-1.5 rounded-lg bg-secondary/70 p-2 text-[11px] leading-snug text-forest/80">
+                    <span className="font-bold text-forest">Active:</span> {p.activeIngredient}
                   </p>
                 )}
 
-                <div className="mt-auto flex gap-1.5 pt-2.5">
-                  <button onClick={() => addToCart(p)} className="hover-lift flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg bg-forest text-[12.5px] font-bold text-[#FDF6E3] hover:bg-forest-mid">
-                    <Plus className="h-4 w-4" /> {t("bazaar.add")}
-                  </button>
-                  <button onClick={() => speak(`${title}, ${p.price} rupees per ${p.unit}, ${p.dealer}`, lang)} aria-label={t("common.listen")} className="hover-lift grid h-11 w-11 place-items-center rounded-lg border border-forest/20 text-forest hover:border-gold">
-                    <Volume2 className="h-4 w-4" />
-                  </button>
+                {p.safetyLabel && (
+                  <p className="mt-1.5 flex items-start gap-1 rounded-lg bg-[#FEF2F2] p-1.5 text-[10.5px] leading-snug text-[#7F1D1D]">
+                    <TriangleAlert className="mt-0.5 h-3 w-3 shrink-0" /> {p.safetyLabel}
+                  </p>
+                )}
+
+                <div className="mt-auto pt-2.5">
+                  <p className="text-[20px] font-extrabold leading-none text-forest">{inr(p.price)}<span className="text-[11px] font-semibold text-forest/50"> / {p.unit}</span></p>
+                  <p className="mt-1 line-clamp-2 min-h-[2rem] text-[11px] leading-snug text-forest/55">
+                    MRP {inr(p.mrp)} ({p.priceNote || "sample"}) • {t("bazaar.stock")} {p.stock}
+                  </p>
+
+                  <div className="mt-2 flex gap-1.5">
+                    <button onClick={() => addToCart(p)} className="hover-lift flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg bg-forest text-[12.5px] font-bold text-[#FDF6E3] hover:bg-forest-mid">
+                      <Plus className="h-4 w-4" /> {t("bazaar.add")}
+                    </button>
+                    <button onClick={() => speak(`${title}, ${p.price} rupees per ${p.unit}, ${p.dealer}`, lang)} aria-label={t("common.listen")} className="hover-lift grid h-11 w-11 place-items-center rounded-lg border border-forest/20 text-forest hover:border-gold">
+                      <Volume2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
             </article>

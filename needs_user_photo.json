@@ -1,0 +1,178 @@
+[
+  {
+    "id": "bz-bio-beauveria",
+    "section": "bazaar",
+    "name": "Beauveria bassiana Bio-Insecticide (1 kg)",
+    "best_search_term": "Beauveria bassiana agricultural biopesticide pack",
+    "target_path": "public/images/bazaar/bz-bio-beauveria.webp",
+    "reason": "No verified farm Beauveria pack photo on Commons"
+  },
+  {
+    "id": "bz-bio-pseudomonas",
+    "section": "bazaar",
+    "name": "Pseudomonas fluorescens 0.5% WP Bio-Control (1 kg)",
+    "best_search_term": "Pseudomonas fluorescens 0.5% WP agricultural bio-control pouch",
+    "target_path": "public/images/bazaar/bz-bio-pseudomonas.webp",
+    "reason": "Laboratory agar petri dish rejected; needs agricultural packet or field spray."
+  },
+  {
+    "id": "bz-bio-trichoderma",
+    "section": "bazaar",
+    "name": "Trichoderma viride 1% WP Bio-Fungicide (1 kg)",
+    "best_search_term": "Trichoderma viride 1% WP agricultural bio-fungicide pouch",
+    "target_path": "public/images/bazaar/bz-bio-trichoderma.webp",
+    "reason": "No verified agricultural Trichoderma powder pack photo on Commons"
+  },
+  {
+    "id": "bz-dap-50",
+    "section": "bazaar",
+    "name": "Di-Ammonium Phosphate DAP 18-46-0 (50 kg bag)",
+    "best_search_term": "IFFCO DAP 18-46-0 50 kg fertiliser bag or granules in hand",
+    "target_path": "public/images/bazaar/bz-dap-50.webp",
+    "reason": "Black studio dish rejected; needs fertiliser bag, hand or field application."
+  },
+  {
+    "id": "bz-npk-123216",
+    "section": "bazaar",
+    "name": "NPK 12-32-16 Complex Fertiliser (50 kg bag)",
+    "best_search_term": "NPK 12-32-16 complex fertiliser 50 kg bag farm",
+    "target_path": "public/images/bazaar/bz-npk-123216.webp",
+    "reason": "Pellets on black mat with plastic bottle rejected; needs bag or field application."
+  },
+  {
+    "id": "bz-org-humic",
+    "section": "bazaar",
+    "name": "Granular Humic + Seaweed Soil Conditioner (5 kg)",
+    "best_search_term": "humic acid seaweed granular soil conditioner pack",
+    "target_path": "public/images/bazaar/bz-org-humic.webp",
+    "reason": "No verified clean product photo available"
+  },
+  {
+    "id": "bz-pest-azoxystrobin",
+    "section": "bazaar",
+    "name": "Azoxystrobin 23% SC Blast/Sheath Control (250 ml)",
+    "best_search_term": "Azoxystrobin 23% SC paddy fungicide bottle",
+    "target_path": "public/images/bazaar/bz-pest-azoxystrobin.webp",
+    "reason": "No verified bottle photo available"
+  },
+  {
+    "id": "bz-pest-chlorantraniliprole",
+    "section": "bazaar",
+    "name": "Chlorantraniliprole 18.5% SC Insecticide (150 ml)",
+    "best_search_term": "Chlorantraniliprole 18.5% SC crop insecticide bottle",
+    "target_path": "public/images/bazaar/bz-pest-chlorantraniliprole.webp",
+    "reason": "No verified non-branded bottle photo available"
+  },
+  {
+    "id": "bz-pest-copper",
+    "section": "bazaar",
+    "name": "Copper Oxychloride 50% WP Fungicide (500 g)",
+    "best_search_term": "Copper Oxychloride 50% WP agricultural fungicide pouch",
+    "target_path": "public/images/bazaar/bz-pest-copper.webp",
+    "reason": "No real Copper Oxychloride pack photo (Commons only has mineral crystals)"
+  },
+  {
+    "id": "bz-seed-kodo",
+    "section": "bazaar",
+    "name": "IGKV Indira Kodo-1 Certified Millet Seed (5 kg)",
+    "best_search_term": "IGKV Indira Kodo-1 millet seed packet",
+    "target_path": "public/images/bazaar/bz-seed-kodo.webp",
+    "reason": "Reserve unique Kodo photo for Van-Mitra Mandi card"
+  },
+  {
+    "id": "bz-seed-mtu1010",
+    "section": "bazaar",
+    "name": "MTU-1010 Early Duration Paddy Seed (25 kg)",
+    "best_search_term": "MTU-1010 early duration paddy seed grain sack",
+    "target_path": "public/images/bazaar/bz-seed-mtu1010.webp",
+    "reason": "No separate unique MTU-1010 seed grain photo available"
+  },
+  {
+    "id": "bz-seed-ragi",
+    "section": "bazaar",
+    "name": "GPU-28 / Indira Ragi-1 Certified Finger Millet Seed (5 kg)",
+    "best_search_term": "Indira Ragi-1 finger millet certified seed bag",
+    "target_path": "public/images/bazaar/bz-seed-ragi.webp",
+    "reason": "Reserve unique Ragi photo for Van-Mitra Mandi card"
+  },
+  {
+    "id": "bz-ssp-50",
+    "section": "bazaar",
+    "name": "Single Super Phosphate SSP 16% P₂O₅ (50 kg bag)",
+    "best_search_term": "Single Super Phosphate SSP 16% P2O5 50 kg fertiliser bag",
+    "target_path": "public/images/bazaar/bz-ssp-50.webp",
+    "reason": "No verified Single Super Phosphate (SSP 16% P) product photo on Wikimedia Commons"
+  },
+  {
+    "id": "bz-tool-ph-meter",
+    "section": "bazaar",
+    "name": "Digital Soil pH & Moisture Tester Probe",
+    "best_search_term": "digital soil pH moisture meter probe inserted in farm soil",
+    "target_path": "public/images/bazaar/bz-tool-ph-meter.webp",
+    "reason": "No verified clean agricultural pH probe photo on Commons"
+  },
+  {
+    "id": "bz-tool-weeder",
+    "section": "bazaar",
+    "name": "Cono-Weeder for Line-Sown Paddy Rows",
+    "best_search_term": "manual paddy cono-weeder rotary weeder in rice row",
+    "target_path": "public/images/bazaar/bz-tool-weeder.webp",
+    "reason": "No clean 4:3 horizontal Cono-Weeder photograph available"
+  },
+  {
+    "id": "bz-zinc-sulphate",
+    "section": "bazaar",
+    "name": "Zinc Sulphate Heptahydrate 21% Zn (5 kg pack)",
+    "best_search_term": "Zinc Sulphate Heptahydrate 21% Zn agricultural pack",
+    "target_path": "public/images/bazaar/bz-zinc-sulphate.webp",
+    "reason": "Commons only had 3D molecular diagrams, not real Zinc Sulphate Heptahydrate crystals"
+  },
+  {
+    "id": "ch-kodo-seed",
+    "section": "chaupal",
+    "name": "Certified Indira Kodo-1 and Ragi seed packets requested at local collection centre ahead of monsoon.",
+    "best_search_term": "LAMPS rural seed counter distributing millet packets",
+    "target_path": "public/images/chaupal/ch-kodo-seed.webp",
+    "reason": "No specific lampus seed counter photo on Commons"
+  },
+  {
+    "id": "ch-millet-procure",
+    "section": "chaupal",
+    "name": "Need extra digital moisture meter at millet procurement counter to prevent queues.",
+    "best_search_term": "electronic grain weighing and moisture meter at procurement centre",
+    "target_path": "public/images/chaupal/ch-millet-procure.webp",
+    "reason": "No specific procurement scale photo on Commons"
+  },
+  {
+    "id": "ch-seed-stock",
+    "section": "chaupal",
+    "name": "Primary cooperative godown requires timely replenishment of 45 kg neem-coated urea bags before top-dressing.",
+    "best_search_term": "cooperative society fertiliser urea bags stacked in rural godown",
+    "target_path": "public/images/chaupal/ch-seed-stock.webp",
+    "reason": "No real CG cooperative godown photo on Commons"
+  },
+  {
+    "id": "ch-soil-van",
+    "section": "chaupal",
+    "name": "Requesting block mobile soil-testing van camp before Rabi pulses sowing.",
+    "best_search_term": "mobile soil testing laboratory van camp in Indian village",
+    "target_path": "public/images/chaupal/ch-soil-van.webp",
+    "reason": "Glass laboratory test tubes rejected; needs mobile soil-testing van/field camp photo."
+  },
+  {
+    "id": "eq-sprayer-power-2",
+    "section": "equipment",
+    "name": "Portable HTP 4-Stroke Crop Sprayer Unit",
+    "best_search_term": "portable HTP 4-stroke power sprayer engine hose field",
+    "target_path": "public/images/equipment/eq-sprayer-power-2.webp",
+    "reason": "Portable HTP sprayer photo without brand conflicts unavailable on Commons"
+  },
+  {
+    "id": "eq-thresher-kanker",
+    "section": "equipment",
+    "name": "Multi-Crop Paddy & Millet Thresher",
+    "best_search_term": "tractor PTO multi-crop paddy millet thresher drum",
+    "target_path": "public/images/equipment/eq-thresher-kanker.webp",
+    "reason": "Previous photo showed a CLAAS combine harvester instead of a thresher."
+  }
+]

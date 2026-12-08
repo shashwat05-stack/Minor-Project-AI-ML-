@@ -1,14 +1,16 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BarChart, Bar, XAxis, ResponsiveContainer, Tooltip, CartesianGrid } from "recharts";
-import { ShieldCheck, Wallet, Star, Tractor, Users, TrendingUp, Copy, Check, Wrench } from "lucide-react";
+import { ShieldCheck, ShieldAlert, Wallet, Star, Tractor, Users, TrendingUp, Copy, Check, Wrench, CalendarRange } from "lucide-react";
 import FarmerAvatar from "@/components/FarmerAvatar";
 import MachineCard from "@/components/machines/MachineCard";
+import TrustScoreBadgeCard from "@/components/rent/TrustScoreBadgeCard";
 import StatusActionButton from "@/components/ui/StatusActionButton";
 import { useI18n } from "@/lib/i18n";
 import { useApp } from "@/lib/AppContext";
 import { useMachines } from "@/lib/useMachines";
-import { PERSONAS, OWNER } from "@/lib/demoData";
+import { mlApi } from "@/lib/api";
+import { PERSONAS, OWNER, OWNERS } from "@/lib/demoData";
 import { inr } from "@/lib/format";
 import { toast } from "sonner";
 
@@ -29,6 +31,31 @@ function Profile() {
   const { persona, personaId, setPersonaId, role, setRole } = useApp();
   const { machines } = useMachines();
   const [copied, setCopied] = useState(false);
+  const [demandMonth, setDemandMonth] = useState("Jun");
+  const [demandData, setDemandData] = useState(null);
+  const [anomalyReport, setAnomalyReport] = useState(null);
+
+  useEffect(() => {
+    if (role !== "owner") return;
+    mlApi.getDemandOutlook(persona?.district || "Durg", demandMonth).then(setDemandData).catch(() => setDemandData(null));
+  }, [role, persona?.district, demandMonth]);
+
+  useEffect(() => {
+    if (role !== "admin" || !machines?.length) return;
+    const payload = machines.map((m) => ({
+      id: String(m.id),
+      name: m.name || m.type,
+      type: m.type,
+      district: m.districtName || m.district || "Durg",
+      hp: Number(m.hp) || 35,
+      year: Number(m.year) || 2022,
+      priceHour: Number(m.priceHour) || 0,
+      priceAcre: Number(m.priceAcre) || 0,
+      deposit: Number(m.deposit) || 1000,
+      regNumber: m.regNumber || null,
+    }));
+    mlApi.auditAdminAnomalies(payload).then(setAnomalyReport).catch(() => setAnomalyReport(null));
+  }, [role, machines]);
 
   const owned = useMemo(
     () => machines.filter((m) => m.owner?.includes("Rameshwar") || m.owner?.includes("Maheshwari")).slice(0, 4),
@@ -66,7 +93,7 @@ function Profile() {
         </div>
 
         <div className="mt-3 flex gap-1.5 rounded-xl bg-secondary p-1">
-          {[["farmer", t("common.farmerMode")], ["owner", t("common.ownerMode")]].map(([k, label]) => (
+          {[["farmer", t("common.farmerMode")], ["owner", t("common.ownerMode")], ["admin", "Admin Review"]].map(([k, label]) => (
             <button key={k} onClick={() => setRole(k)} aria-pressed={role === k} className={`min-h-11 flex-1 rounded-lg text-[13px] font-bold ${role === k ? "bg-forest text-[#FDF6E3]" : "text-forest"}`}>
               {label}
             </button>
@@ -88,7 +115,7 @@ function Profile() {
         </div>
       </div>
 
-      {role === "farmer" ? (
+      {role === "farmer" && (
         <div className="mt-3 grid gap-3.5 lg:grid-cols-2">
           <div className="rounded-2xl border border-forest/12 bg-white p-4">
             <h2 className="flex items-center gap-1.5 text-[14px] font-extrabold text-forest"><Wallet className="h-4 w-4 text-gold" /> {t("inst.title")}</h2>
@@ -97,6 +124,9 @@ function Profile() {
             </p>
             <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-secondary">
               <div className="h-full rounded-full bg-gold" style={{ width: `${(persona.pendingPlans / 3) * 100}%` }} />
+            </div>
+            <div className="mt-3">
+              <TrustScoreBadgeCard persona={persona} installmentAmount={3400} />
             </div>
             <Link to="/bookings" className="mt-3 flex min-h-11 items-center justify-center rounded-xl bg-forest text-[13px] font-extrabold text-[#FDF6E3]">{t("inst.active")}</Link>
           </div>
@@ -127,7 +157,9 @@ function Profile() {
             </div>
           </div>
         </div>
-      ) : (
+      )}
+
+      {role === "owner" && (
         <div className="mt-3 space-y-3.5">
           <div className="rounded-2xl border border-forest/12 bg-white p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -151,6 +183,29 @@ function Profile() {
                   <p className="text-[17px] font-extrabold text-forest">{v}</p>
                 </div>
               ))}
+            </div>
+            <div className="mt-4">
+              <p className="mb-2 text-[11.5px] font-extrabold uppercase tracking-wider text-forest/60">
+                Registered Partner Businesses (Demo Data • Logo Avatars Only)
+              </p>
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {OWNERS.map((biz) => (
+                  <div key={biz.id} className="flex items-center gap-2.5 rounded-xl border border-forest/10 bg-secondary/35 p-2.5">
+                    <span
+                      className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-[13px] font-extrabold text-[#FDF6E3]"
+                      style={{ backgroundColor: biz.accent }}
+                    >
+                      {biz.initials}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-[12.5px] font-extrabold text-forest">{biz.name}</p>
+                      <p className="truncate text-[11px] text-forest/65">
+                        {biz.district} • {biz.yearsActive} yrs • {biz.machinesOwned} machines • {biz.rating}★
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -186,6 +241,44 @@ function Profile() {
           </div>
 
           <div className="rounded-2xl border border-forest/12 bg-white p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="flex items-center gap-1.5 text-[14px] font-extrabold text-forest">
+                  <CalendarRange className="h-4 w-4 text-forest-mid" /> Seasonal Machine Demand Outlook ({persona.district})
+                </h2>
+                <p className="text-[11.5px] text-forest/65">
+                  {demandData?.insufficient_data_note || "Seasonal Agronomic Calendar Baseline — no ML accuracy claimed."}
+                </p>
+              </div>
+              <select
+                value={demandMonth}
+                onChange={(e) => setDemandMonth(e.target.value)}
+                aria-label="Demand forecast month"
+                className="min-h-10 rounded-xl border border-forest/15 px-2.5 text-[12.5px] font-bold text-forest"
+              >
+                {["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((m) => (
+                  <option key={m} value={m}>{m}</option>
+                ))}
+              </select>
+            </div>
+            {demandData?.items?.length > 0 && (
+              <div className="mt-2.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {demandData.items.slice(0, 6).map((item) => (
+                  <div key={item.machine_type} className="rounded-xl border border-forest/10 bg-secondary/50 p-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[12.5px] font-extrabold text-forest">{item.machine_type}</span>
+                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${item.expected_level === "High" ? "bg-[#DCFCE7] text-[#166534]" : item.expected_level === "Medium" ? "bg-gold/25 text-[#7A4A05]" : "bg-secondary text-forest/70"}`}>
+                        {item.expected_level} ({item.demand_index}/100)
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[11px] text-forest/70">{item.reason}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-2xl border border-forest/12 bg-white p-4">
             <h2 className="flex items-center gap-1.5 text-[14px] font-extrabold text-forest"><Users className="h-4 w-4 text-forest-mid" /> {t("owner.incoming")}</h2>
             <div className="mt-2 space-y-1.5">
               {[
@@ -215,6 +308,51 @@ function Profile() {
               ))}
             </div>
           </div>
+        </div>
+      )}
+
+      {role === "admin" && (
+        <div className="mt-3 rounded-2xl border border-forest/15 bg-white p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="inline-flex items-center gap-1 rounded-full bg-bastar/15 px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#7F1D1D]">
+                <ShieldAlert className="h-3.5 w-3.5" /> {anomalyReport?.label || "Anomaly Detection (Admin Review Only)"}
+              </span>
+              <h2 className="mt-1 font-display text-[20px] text-forest">Listing Anomaly & Duplicate RC Scanner</h2>
+              <p className="text-[12px] text-forest/70">
+                Scanned {anomalyReport?.scanned_count ?? machines.length} active catalog & local listings using Isolation Forest + duplicate RC checks. Hidden from farmer view.
+              </p>
+            </div>
+            <span className="rounded-xl bg-secondary px-3 py-1.5 text-[12px] font-extrabold text-forest">
+              Flagged: {anomalyReport?.flagged_count ?? 0}
+            </span>
+          </div>
+
+          {!anomalyReport ? (
+            <p className="text-[12.5px] text-forest/60">Connect backend server to run Isolation Forest anomaly scan.</p>
+          ) : anomalyReport.flagged_items.length === 0 ? (
+            <p className="rounded-xl bg-[#DCFCE7]/50 p-3 text-[12.5px] font-semibold text-[#166534]">
+              No duplicate RC or severe pricing outliers flagged right now.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {anomalyReport.flagged_items.map((item) => (
+                <div key={item.id} className="rounded-xl border border-bastar/25 bg-[#FEF2F2]/60 p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-[13px] font-extrabold text-forest">
+                      {item.name} ({item.type}) {item.regNumber ? `• RC ${item.regNumber}` : ""}
+                    </p>
+                    <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold uppercase ${item.severity === "high" ? "bg-[#991B1B] text-white" : "bg-gold/30 text-[#7A4A05]"}`}>
+                      {item.severity} • IF score {item.anomaly_score}
+                    </span>
+                  </div>
+                  <ul className="mt-1 list-disc pl-5 text-[12px] text-[#7F1D1D]">
+                    {item.reasons.map((r) => <li key={r}>{r}</li>)}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>

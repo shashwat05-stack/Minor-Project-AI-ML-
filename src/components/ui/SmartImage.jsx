@@ -1,23 +1,33 @@
 import { useState } from "react";
-import { Tractor } from "lucide-react";
+import CategoryIllustration from "@/components/ui/CategoryIllustration";
 
-export default function SmartImage({ src, alt, className = "h-40 w-full", fallbackLabel = "" }) {
+export default function SmartImage({
+  imageId = "",
+  src,
+  alt,
+  className = "aspect-[4/3] w-full",
+  fallbackLabel = "",
+  itemTitle = "",
+  category = "",
+  priority = false,
+}) {
   const [loaded, setLoaded] = useState(false);
   const [errored, setErrored] = useState(false);
+  const displayName = itemTitle || alt || fallbackLabel;
+  const displayCat = category || fallbackLabel || "Kisan Sangwari";
 
   if (!src || errored) {
     return (
       <div
-        className={`relative flex flex-col items-center justify-center bg-gradient-to-br from-[#EAF3E4] via-[#F3F8EE] to-[#DCEBD3] text-forest/60 ${className}`}
+        data-image-id={imageId || undefined}
+        data-placeholder="true"
+        data-fallback="illustration"
+        data-load-failed={errored ? "true" : undefined}
+        className={`relative flex flex-col items-center justify-center bg-gradient-to-br from-[#FAF7EE] via-[#F2F6EC] to-[#E6EFE0] px-3 py-3 text-center border-b border-forest/10 ${className}`}
         role="img"
-        aria-label={alt}
+        aria-label={alt || displayName}
       >
-        <Tractor className="h-9 w-9 text-forest/50" aria-hidden="true" />
-        {fallbackLabel && (
-          <span className="mt-1 rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-forest">
-            {fallbackLabel}
-          </span>
-        )}
+        <CategoryIllustration category={displayCat} title={displayName} badgeLabel="Illustration" />
       </div>
     );
   }
@@ -30,7 +40,7 @@ export default function SmartImage({ src, alt, className = "h-40 w-full", fallba
       <img
         src={src}
         alt={alt}
-        loading="lazy"
+        loading={priority ? "eager" : "lazy"}
         decoding="async"
         onLoad={() => setLoaded(true)}
         onError={() => setErrored(true)}

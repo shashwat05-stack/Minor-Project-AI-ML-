@@ -1,0 +1,244 @@
+{
+  "Tractor": {
+    "monthly_scores": {
+      "Jan": 55,
+      "Feb": 50,
+      "Mar": 45,
+      "Apr": 40,
+      "May": 65,
+      "Jun": 92,
+      "Jul": 95,
+      "Aug": 70,
+      "Sep": 50,
+      "Oct": 68,
+      "Nov": 88,
+      "Dec": 72
+    },
+    "reason": "Peak demand in June-July (Kharif tillage/puddling) and Nov (Rabi sowing preparation).",
+    "zone_multipliers": {
+      "plains": 1.05,
+      "bastar": 1.0,
+      "hills": 1.0
+    }
+  },
+  "Rotavator": {
+    "monthly_scores": {
+      "Jan": 40,
+      "Feb": 35,
+      "Mar": 30,
+      "Apr": 30,
+      "May": 68,
+      "Jun": 96,
+      "Jul": 94,
+      "Aug": 55,
+      "Sep": 35,
+      "Oct": 58,
+      "Nov": 85,
+      "Dec": 65
+    },
+    "reason": "Rotavator demand likely high in June-July for Kharif paddy puddling and Nov for Rabi seedbed preparation.",
+    "zone_multipliers": {
+      "plains": 1.0,
+      "bastar": 1.0,
+      "hills": 1.04
+    }
+  },
+  "Cultivator": {
+    "monthly_scores": {
+      "Jan": 48,
+      "Feb": 42,
+      "Mar": 40,
+      "Apr": 45,
+      "May": 78,
+      "Jun": 90,
+      "Jul": 82,
+      "Aug": 48,
+      "Sep": 40,
+      "Oct": 65,
+      "Nov": 82,
+      "Dec": 60
+    },
+    "reason": "High in May-Jun pre-monsoon summer ploughing and Nov Rabi preparation.",
+    "zone_multipliers": {
+      "plains": 1.0,
+      "bastar": 1.0,
+      "hills": 1.0
+    }
+  },
+  "Seed Drill": {
+    "monthly_scores": {
+      "Jan": 30,
+      "Feb": 25,
+      "Mar": 22,
+      "Apr": 20,
+      "May": 40,
+      "Jun": 86,
+      "Jul": 82,
+      "Aug": 35,
+      "Sep": 25,
+      "Oct": 60,
+      "Nov": 92,
+      "Dec": 68
+    },
+    "reason": "Peaks in Jun-Jul (direct-seeded paddy/maize) and Nov-Dec (Rabi wheat/gram).",
+    "zone_multipliers": {
+      "plains": 1.0,
+      "bastar": 1.08,
+      "hills": 1.0
+    }
+  },
+  "Paddy Transplanter": {
+    "monthly_scores": {
+      "Jan": 15,
+      "Feb": 12,
+      "Mar": 10,
+      "Apr": 10,
+      "May": 22,
+      "Jun": 72,
+      "Jul": 96,
+      "Aug": 84,
+      "Sep": 28,
+      "Oct": 18,
+      "Nov": 20,
+      "Dec": 15
+    },
+    "reason": "Highly concentrated in July-August monsoon transplanting window.",
+    "zone_multipliers": {
+      "plains": 1.06,
+      "bastar": 1.0,
+      "hills": 1.0
+    }
+  },
+  "Combine Harvester": {
+    "monthly_scores": {
+      "Jan": 22,
+      "Feb": 28,
+      "Mar": 65,
+      "Apr": 78,
+      "May": 35,
+      "Jun": 18,
+      "Jul": 12,
+      "Aug": 14,
+      "Sep": 24,
+      "Oct": 62,
+      "Nov": 96,
+      "Dec": 90
+    },
+    "reason": "Major peak in Nov-Dec (Kharif paddy harvest) and Mar-Apr (Rabi harvest).",
+    "zone_multipliers": {
+      "plains": 1.08,
+      "bastar": 0.78,
+      "hills": 0.82
+    }
+  },
+  "Thresher": {
+    "monthly_scores": {
+      "Jan": 30,
+      "Feb": 32,
+      "Mar": 68,
+      "Apr": 75,
+      "May": 42,
+      "Jun": 18,
+      "Jul": 14,
+      "Aug": 15,
+      "Sep": 22,
+      "Oct": 48,
+      "Nov": 88,
+      "Dec": 92
+    },
+    "reason": "Follows harvest waves sharply in Nov-Dec and Mar-Apr.",
+    "zone_multipliers": {
+      "plains": 1.0,
+      "bastar": 1.0,
+      "hills": 1.0
+    }
+  },
+  "Power Tiller": {
+    "monthly_scores": {
+      "Jan": 52,
+      "Feb": 48,
+      "Mar": 46,
+      "Apr": 42,
+      "May": 60,
+      "Jun": 86,
+      "Jul": 88,
+      "Aug": 68,
+      "Sep": 52,
+      "Oct": 58,
+      "Nov": 74,
+      "Dec": 62
+    },
+    "reason": "Strong demand in Bastar/hills inter-cultivation and June-July small-plot puddling.",
+    "zone_multipliers": {
+      "plains": 1.0,
+      "bastar": 1.15,
+      "hills": 1.12
+    }
+  },
+  "Sprayer": {
+    "monthly_scores": {
+      "Jan": 45,
+      "Feb": 52,
+      "Mar": 48,
+      "Apr": 40,
+      "May": 32,
+      "Jun": 45,
+      "Jul": 68,
+      "Aug": 88,
+      "Sep": 92,
+      "Oct": 72,
+      "Nov": 48,
+      "Dec": 42
+    },
+    "reason": "Peaks in August-September when humid Kharif canopy triggers pest/fungal spraying.",
+    "zone_multipliers": {
+      "plains": 1.0,
+      "bastar": 1.0,
+      "hills": 1.0
+    }
+  },
+  "Drone": {
+    "monthly_scores": {
+      "Jan": 38,
+      "Feb": 44,
+      "Mar": 42,
+      "Apr": 35,
+      "May": 28,
+      "Jun": 42,
+      "Jul": 64,
+      "Aug": 86,
+      "Sep": 90,
+      "Oct": 68,
+      "Nov": 42,
+      "Dec": 36
+    },
+    "reason": "Follows pest/top-dressing window in August-September across plains clusters.",
+    "zone_multipliers": {
+      "plains": 1.0,
+      "bastar": 1.0,
+      "hills": 1.0
+    }
+  },
+  "Water Pump": {
+    "monthly_scores": {
+      "Jan": 68,
+      "Feb": 76,
+      "Mar": 88,
+      "Apr": 94,
+      "May": 92,
+      "Jun": 64,
+      "Jul": 28,
+      "Aug": 22,
+      "Sep": 30,
+      "Oct": 46,
+      "Nov": 58,
+      "Dec": 64
+    },
+    "reason": "Peaks during March-May summer irrigation and dry Rabi spells.",
+    "zone_multipliers": {
+      "plains": 1.0,
+      "bastar": 1.05,
+      "hills": 1.0
+    }
+  }
+}

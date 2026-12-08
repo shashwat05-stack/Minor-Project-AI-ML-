@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { Search, SlidersHorizontal, Tractor, Wallet, X } from "lucide-react";
 import MachineCard from "@/components/machines/MachineCard";
+import SmartEquipmentRecommender from "@/components/rent/SmartEquipmentRecommender";
 import { useI18n } from "@/lib/i18n";
 import { useApp } from "@/lib/AppContext";
 import { useMachines } from "@/lib/useMachines";
@@ -23,6 +24,7 @@ function Rent() {
   const { district, setDistrict } = useApp();
   const { machines } = useMachines();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const searchStr = useRouterState({ select: (s) => s.location.searchStr || "" });
 
   const [q, setQ] = useState("");
   const [type, setType] = useState("");
@@ -31,6 +33,15 @@ function Rent() {
   const [fuel, setFuel] = useState("");
   const [instOnly, setInstOnly] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
+
+  useEffect(() => {
+    if (!searchStr) return;
+    const params = new URLSearchParams(searchStr.startsWith("?") ? searchStr : `?${searchStr}`);
+    const qpDistrict = params.get("district");
+    const qpType = params.get("type");
+    if (qpDistrict) setDistrict(qpDistrict);
+    if (qpType && MACHINE_TYPES.includes(qpType)) setType(qpType);
+  }, [searchStr, setDistrict]);
 
   const month = new Date().getMonth();
   const season = month >= 5 && month <= 9 ? "kharif" : "rabi";
@@ -67,6 +78,8 @@ function Rent() {
         <h1 className="font-display text-[26px] leading-tight text-forest sm:text-[32px]">{t("rent.title")}</h1>
         <p className="text-[13px] text-muted-foreground">{t("rent.sub")}</p>
       </header>
+
+      <SmartEquipmentRecommender />
 
       <div className="mb-3 rounded-2xl border border-forest/12 bg-white p-3">
         <div className="flex gap-2">

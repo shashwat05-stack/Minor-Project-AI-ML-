@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate, useParams, useSearch } from "@tanst
 import { ChevronLeft, Wallet, CircleCheckBig, TriangleAlert, CalendarDays, Loader2 } from "lucide-react";
 import MachineArt from "@/components/machines/MachineArt";
 import EstimateBreakdown from "@/components/rent/EstimateBreakdown";
+import TrustScoreBadgeCard from "@/components/rent/TrustScoreBadgeCard";
 import { useI18n } from "@/lib/i18n";
 import { useApp } from "@/lib/AppContext";
 import { useMachines } from "@/lib/useMachines";
@@ -235,6 +236,8 @@ function BookMachine() {
                 <p className="mt-0.5 text-[12.5px] leading-snug text-[#7F1D1D]/85">{t("book.limitMsg")}</p>
               </div>
             )}
+
+            <TrustScoreBadgeCard persona={persona} installmentAmount={est?.rentTotal} />
 
             {payMode === "installments" && plan && (
               <div className="rounded-xl border border-gold/50 bg-gold/10 p-3">

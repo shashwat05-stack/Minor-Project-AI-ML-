@@ -4,6 +4,7 @@ import { Landmark, Volume2, Share2, Copy, ArrowUpRight, Check } from "lucide-rea
 import SmartImage from "@/components/ui/SmartImage";
 import { useI18n } from "@/lib/i18n";
 import { SCHEMES, PICK } from "@/lib/demoData";
+import { resolveImage } from "@/lib/imageManifest";
 import { speak, waShare, copyText } from "@/lib/speech";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { toast } from "sonner";
@@ -57,46 +58,64 @@ function Yojana() {
       </div>
 
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        {list.map((s) => (
-          <article key={s.id} className="flex flex-col overflow-hidden rounded-2xl border border-forest/12 bg-white transition hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-md">
-            {s.image && (
+        {list.map((s) => {
+          const title = PICK(lang, s.name, s.hi, s.cg);
+          const resolved = resolveImage(s.imageId, lang);
+          return (
+            <article key={s.id} className="flex flex-col overflow-hidden rounded-2xl border border-forest/12 bg-white transition hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-md">
               <div className="img-zoom">
-                <SmartImage src={s.image} alt={PICK(lang, s.name, s.hi)} fallbackLabel="Yojana" className="h-36 w-full" />
+                <SmartImage
+                  imageId={s.imageId}
+                  src={resolved.src}
+                  alt={resolved.alt || title}
+                  itemTitle={title}
+                  category="yojana"
+                  fallbackLabel="Sarkari Yojana"
+                  className="aspect-[4/3] w-full"
+                />
               </div>
-            )}
-            <div className="flex flex-1 flex-col p-4">
-              <div className="mb-1 flex items-center justify-between gap-2">
-                <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${s.status === "soon" ? "bg-gold/25 text-[#7A4A05]" : "bg-[#DCFCE7] text-[#166534]"}`}>
-                  {s.status === "soon" ? t("yojana.closing") : t("yojana.live")} • {s.closes}
-                </span>
-                <Landmark className="h-4 w-4 text-forest/40" />
-              </div>
-            <h2 className="text-[15px] font-extrabold leading-snug text-forest">{PICK(lang, s.name, s.hi)}</h2>
-            <p className="mt-1 line-clamp-2 text-[12.5px] leading-snug text-forest/70">{PICK(lang, s.summary, s.summaryHi)}</p>
-            <div className="mt-2 rounded-lg bg-gold/12 p-2 text-[12px] font-bold text-[#7A4A05]">{PICK(lang, s.benefit, s.benefitHi)}</div>
+              <div className="flex flex-1 flex-col p-4">
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${s.status === "soon" ? "bg-gold/25 text-[#7A4A05]" : "bg-[#DCFCE7] text-[#166534]"}`}>
+                    {s.status === "soon" ? t("yojana.closing") : t("yojana.live")} • {s.closes}
+                  </span>
+                  <span className="text-[10.5px] font-semibold text-forest/55">Last checked: {s.lastChecked || "2026-12-05"}</span>
+                </div>
+                <h2 className="text-[15px] font-extrabold leading-snug text-forest">{title}</h2>
+                <p className="mt-1 line-clamp-2 text-[12.5px] leading-snug text-forest/70">{PICK(lang, s.summary, s.summaryHi, s.summaryCg)}</p>
+                <div className="mt-2 rounded-lg bg-gold/12 p-2 text-[12px] font-bold text-[#7A4A05]">{PICK(lang, s.benefit, s.benefitHi, s.benefitCg)}</div>
 
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              <Dialog>
-                <DialogTrigger asChild>
-                  <button className="flex min-h-10 items-center gap-1 rounded-lg bg-forest px-3 text-[12.5px] font-bold text-[#FDF6E3]">
-                    {t("yojana.details")} <ArrowUpRight className="h-3.5 w-3.5" />
+                <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-3">
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <button className="flex min-h-10 items-center gap-1 rounded-lg bg-forest px-3 text-[12.5px] font-bold text-[#FDF6E3]">
+                        {t("yojana.details")} <ArrowUpRight className="h-3.5 w-3.5" />
+                      </button>
+                    </DialogTrigger>
+                    <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto">
+                      <DialogTitle className="font-display text-xl leading-tight text-forest">{title}</DialogTitle>
+                      <SchemeDetails scheme={s} />
+                    </DialogContent>
+                  </Dialog>
+                  <a
+                    href={s.source}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex min-h-10 items-center gap-1 rounded-lg border border-forest/20 px-2.5 text-[11.5px] font-bold text-forest hover:bg-secondary"
+                  >
+                    Verify on the official portal <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                  <button onClick={() => readOut(s)} aria-label={t("common.listen")} className="flex min-h-10 items-center gap-1 rounded-lg border border-forest/20 px-2.5 text-[12.5px] font-bold text-forest">
+                    <Volume2 className="h-4 w-4" />
                   </button>
-                </DialogTrigger>
-                <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto">
-                  <DialogTitle className="font-display text-xl leading-tight text-forest">{PICK(lang, s.name, s.hi)}</DialogTitle>
-                  <SchemeDetails scheme={s} />
-                </DialogContent>
-              </Dialog>
-              <button onClick={() => readOut(s)} aria-label={t("common.listen")} className="flex min-h-10 items-center gap-1 rounded-lg border border-forest/20 px-2.5 text-[12.5px] font-bold text-forest">
-                <Volume2 className="h-4 w-4" /> {t("common.listen")}
-              </button>
-              <button onClick={() => share(s)} aria-label={t("common.share")} className="flex min-h-10 items-center gap-1 rounded-lg border border-forest/20 px-2.5 text-[12.5px] font-bold text-forest">
-                <Share2 className="h-4 w-4" />
-              </button>
-            </div>
-            </div>
-          </article>
-        ))}
+                  <button onClick={() => share(s)} aria-label={t("common.share")} className="flex min-h-10 items-center gap-1 rounded-lg border border-forest/20 px-2.5 text-[12.5px] font-bold text-forest">
+                    <Share2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
       <p className="mt-4 rounded-xl bg-secondary p-3 text-[11.5px] text-forest/60">{t("common.sample")}</p>
     </div>

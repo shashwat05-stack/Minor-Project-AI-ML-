@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { MapPin, Plus, Share2, TriangleAlert, Loader2, CircleCheckBig } from "lucide-react";
+import { MapPin, Plus, Share2, Loader2, CircleCheckBig } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useApp } from "@/lib/AppContext";
-import { CHAUPAL_SEED, DISTRICTS } from "@/lib/demoData";
+import { CHAUPAL_SEED, DISTRICTS, PICK } from "@/lib/demoData";
+import SmartImage from "@/components/ui/SmartImage";
+import { resolveImage } from "@/lib/imageManifest";
 import { createLocalRecord, readLocalRecords, updateLocalRecord } from "@/lib/localData";
 import { waShare } from "@/lib/speech";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -15,7 +17,7 @@ export const Route = createFileRoute("/chaupal")({
 });
 
 const CATS = [
-  { id: "all", key: "chaupal.title" },
+  { id: "all", key: "chaupal.all" },
   { id: "canal", key: "chaupal.canal" },
   { id: "power", key: "chaupal.power" },
   { id: "seed", key: "chaupal.seed" },
@@ -117,14 +119,28 @@ function Chaupal() {
         )}
         {list.map((issue) => {
           const st = STATUS[issue.status] || STATUS.community;
+          const resolved = issue.imageId ? resolveImage(issue.imageId, lang) : { src: null, alt: issue.desc };
+          const bodyText = PICK(lang, issue.desc, issue.descHi, issue.descCg);
           return (
-            <article key={issue.id} className="rounded-2xl border border-forest/12 bg-white p-3.5">
+            <article key={issue.id} className="overflow-hidden rounded-2xl border border-forest/12 bg-white grid sm:grid-cols-[200px_1fr]">
+              <div className="img-zoom">
+                <SmartImage
+                  imageId={issue.imageId}
+                  src={resolved.src}
+                  alt={resolved.alt || bodyText}
+                  itemTitle={`${issue.village} (${issue.district})`}
+                  category={issue.category || "chaupal"}
+                  fallbackLabel={t(`chaupal.${issue.category}`)}
+                  className="aspect-[4/3] h-full w-full"
+                />
+              </div>
+              <div className="p-3.5">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="flex items-center gap-1 text-[11.5px] font-bold text-forest/60"><MapPin className="h-3 w-3" />{issue.village}, {issue.district}</span>
                 <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${st.cls}`}>{t(st.key)}</span>
                 <span className="rounded-full bg-secondary px-2 py-0.5 text-[10.5px] font-semibold text-forest/60">{t(`chaupal.${issue.category}`)}</span>
               </div>
-              <p className="mt-1 text-[13.5px] leading-snug text-forest">{issue.desc}</p>
+              <p className="mt-1 text-[13.5px] leading-snug text-forest">{bodyText}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 <button
                   onClick={() => upvote(issue)}
@@ -133,14 +149,12 @@ function Chaupal() {
                   <CircleCheckBig className="h-4 w-4" /> {t("common.upvote")} ({issue.upvotes})
                 </button>
                 <button
-                  onClick={() => waShare(`📍 ${issue.village}, ${issue.district}\n${issue.desc}\n${issue.upvotes} farmers confirmed`)}
+                  onClick={() => waShare(`📍 ${issue.village}, ${issue.district}\n${bodyText}\n${issue.upvotes} farmers confirmed`)}
                   className="flex min-h-10 items-center gap-1.5 rounded-lg bg-[#25D366] px-3 text-[12.5px] font-bold text-[#0B3D1F]"
                 >
                   <Share2 className="h-4 w-4" /> {t("common.share")}
                 </button>
-                <button onClick={() => toast("Reported to the moderation queue")} className="ml-auto flex min-h-10 items-center gap-1 rounded-lg px-2 text-[11.5px] font-semibold text-forest/50">
-                  <TriangleAlert className="h-3.5 w-3.5" /> {t("chaupal.report")}
-                </button>
+              </div>
               </div>
             </article>
           );

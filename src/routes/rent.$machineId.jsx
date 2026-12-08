@@ -5,6 +5,7 @@ import {
   Wallet, Leaf, PhoneCall, Wrench,
 } from "lucide-react";
 import SmartImage from "@/components/ui/SmartImage";
+import { resolveImage } from "@/lib/imageManifest";
 import EstimateBreakdown from "@/components/rent/EstimateBreakdown";
 import { useI18n } from "@/lib/i18n";
 import { useMachines } from "@/lib/useMachines";
@@ -31,7 +32,6 @@ function MachineDetail() {
   const [hours, setHours] = useState(4);
   const [withOperator, setWithOperator] = useState(true);
   const [mode, setMode] = useState("acres");
-  const [activePhoto, setActivePhoto] = useState(0);
 
   const est = useMemo(
     () => (machine ? calcEstimate(machine, { acres: mode === "acres" ? acres : 0, hours: mode === "hours" ? hours : 0, withOperator }) : null),
@@ -67,28 +67,22 @@ function MachineDetail() {
         <div className="space-y-3.5">
           <div className="overflow-hidden rounded-2xl border border-forest/12 bg-white">
             {(() => {
-              const photos = machine.gallery?.length ? machine.gallery : [machine.image].filter(Boolean);
-              const current = photos[activePhoto] || machine.image;
               const title = lang === "cg" ? (machine.cg || machine.hi || machine.name) : lang === "hi" ? (machine.hi || machine.name) : machine.name;
+              const resolved = machine.imageId ? resolveImage(machine.imageId, lang) : { src: machine.photo_url || machine.image || null, alt: title };
+              const current = machine.photo_url || resolved.src;
               return (
                 <>
                   <div className="img-zoom">
-                    <SmartImage src={current} alt={title} fallbackLabel={machine.type} className="h-56 w-full sm:h-72" />
+                    <SmartImage
+                      imageId={machine.imageId}
+                      src={current}
+                      alt={resolved.alt || title}
+                      itemTitle={title}
+                      category={machine.type}
+                      fallbackLabel={machine.type}
+                      className="aspect-[4/3] w-full max-h-[380px]"
+                    />
                   </div>
-                  {photos.length > 1 && (
-                    <div className="flex gap-2 border-b border-forest/10 bg-secondary/40 p-2">
-                      {photos.map((src, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setActivePhoto(idx)}
-                          className={`overflow-hidden rounded-lg border-2 transition ${activePhoto === idx ? "border-gold" : "border-transparent opacity-75 hover:opacity-100"}`}
-                        >
-                          <SmartImage src={src} alt={`${title} ${idx + 1}`} className="h-12 w-16" />
-                        </button>
-                      ))}
-                    </div>
-                  )}
                 </>
               );
             })()}

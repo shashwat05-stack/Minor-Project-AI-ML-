@@ -1,0 +1,19 @@
+{
+  "model_name": "seasonal_machine_demand",
+  "model_version": "demand-baseline-v1.0.0",
+  "status": "SEASONAL_BASELINE",
+  "ml_accuracy_claimed": false,
+  "training_date": "2026-12-05T15:54:12.402488+00:00",
+  "algorithm": "Deterministic Chhattisgarh Agronomic Seasonal Baseline (No ML Accuracy Claimed)",
+  "dataset": {
+    "name": "Chhattisgarh Kharif/Rabi Machinery Calendar + Booking Audit",
+    "source": "Audited local bookings (n=5 static demo rows -> insufficient for ML training)",
+    "real_bookings_found": 5,
+    "total_samples": 5
+  },
+  "limitations": [
+    "Real booking history contains only 5 static demo records; machine learning accuracy is intentionally NOT claimed.",
+    "Outputs come from a transparent Chhattisgarh Kharif/Rabi cropping calendar baseline adjusted by agro-zone (Plains/Bastar/Hills).",
+    "Once real seasonal booking volume exceeds ~500+ completed district orders, replace with a trained Poisson/GBR demand forecaster."
+  ]
+}

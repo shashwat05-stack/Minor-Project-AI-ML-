@@ -1,0 +1,167 @@
+{
+  "model_name": "mandi_price_forecast",
+  "model_version": "price-ts-v1.0.0",
+  "training_date": "2026-12-05T15:59:24.149975+00:00",
+  "random_seed": 42,
+  "algorithm": "HistGradientBoosting Regressor (Lag + Rolling + Calendar Features) vs SARIMA vs XGBoost vs Naive",
+  "dataset": {
+    "name": "Agmarknet Chhattisgarh Historical Wholesale Mandi Prices (2012-2017)",
+    "source": "data.gov.in / Agmarknet mirror (iancovert/Agmarknet)",
+    "total_samples": 5901,
+    "train_samples": 4720,
+    "test_samples": 1181,
+    "split_strategy": "Chronological 80/20 time-based split per mandi series (no shuffle)",
+    "series_coverage": {
+      "maize_keshkal": {
+        "start_date": "2012-01-01",
+        "end_date": "2017-06-20",
+        "raw_rows": 1647,
+        "observed_days": 1647,
+        "calendar_days": 1998,
+        "missing_calendar_days": 351,
+        "coverage_pct": 82.43,
+        "outliers_clipped": 0,
+        "gap_handling": "Market holidays/closures forward-filled up to 7 days, remaining intervals linearly interpolated."
+      },
+      "wheat_bhatapara": {
+        "start_date": "2012-01-02",
+        "end_date": "2017-06-21",
+        "raw_rows": 1319,
+        "observed_days": 1319,
+        "calendar_days": 1998,
+        "missing_calendar_days": 679,
+        "coverage_pct": 66.02,
+        "outliers_clipped": 0,
+        "gap_handling": "Market holidays/closures forward-filled up to 7 days, remaining intervals linearly interpolated."
+      },
+      "arhar_munguli": {
+        "start_date": "2012-01-04",
+        "end_date": "2017-06-20",
+        "raw_rows": 1243,
+        "observed_days": 1242,
+        "calendar_days": 1995,
+        "missing_calendar_days": 753,
+        "coverage_pct": 62.26,
+        "outliers_clipped": 0,
+        "gap_handling": "Market holidays/closures forward-filled up to 7 days, remaining intervals linearly interpolated."
+      }
+    }
+  },
+  "metrics": {
+    "mae": 146.73,
+    "rmse": 230.93,
+    "mape_pct": 4.11,
+    "baseline_mae": 126.96,
+    "per_series": {
+      "maize_keshkal": [
+        {
+          "model": "Naive Baseline (Last Price, 14-day horizon)",
+          "mae": 18.01,
+          "rmse": 41.4,
+          "mape": 1.42
+        },
+        {
+          "model": "SARIMA(1,1,1)(1,0,1,12) (Weekly-aligned)",
+          "mae": 22.1,
+          "rmse": 49.08,
+          "mape": 1.74
+        },
+        {
+          "model": "XGBoost Lagged (14-day recursive)",
+          "mae": 21.15,
+          "rmse": 40.19,
+          "mape": 1.67
+        },
+        {
+          "model": "HistGradientBoosting Lagged (14-day recursive)",
+          "mae": 21.85,
+          "rmse": 41.69,
+          "mape": 1.73
+        }
+      ],
+      "wheat_bhatapara": [
+        {
+          "model": "Naive Baseline (Last Price, 14-day horizon)",
+          "mae": 61.27,
+          "rmse": 92.14,
+          "mape": 3.61
+        },
+        {
+          "model": "SARIMA(1,1,1)(1,0,1,12) (Weekly-aligned)",
+          "mae": 64.37,
+          "rmse": 94.6,
+          "mape": 3.77
+        },
+        {
+          "model": "XGBoost Lagged (14-day recursive)",
+          "mae": 54.06,
+          "rmse": 75.94,
+          "mape": 3.19
+        },
+        {
+          "model": "HistGradientBoosting Lagged (14-day recursive)",
+          "mae": 55.42,
+          "rmse": 77.83,
+          "mape": 3.29
+        }
+      ],
+      "arhar_munguli": [
+        {
+          "model": "Naive Baseline (Last Price, 14-day horizon)",
+          "mae": 301.59,
+          "rmse": 477.37,
+          "mape": 6.42
+        },
+        {
+          "model": "SARIMA(1,1,1)(1,0,1,12) (Weekly-aligned)",
+          "mae": 320.18,
+          "rmse": 498.02,
+          "mape": 6.74
+        },
+        {
+          "model": "XGBoost Lagged (14-day recursive)",
+          "mae": 356.16,
+          "rmse": 563.13,
+          "mape": 7.19
+        },
+        {
+          "model": "HistGradientBoosting Lagged (14-day recursive)",
+          "mae": 362.92,
+          "rmse": 573.27,
+          "mape": 7.31
+        }
+      ]
+    }
+  },
+  "model_comparison": [
+    {
+      "model": "Naive Baseline (Last Price, 14-day horizon)",
+      "mae_inr": 126.96,
+      "rmse_inr": 203.64,
+      "mape_pct": 3.82
+    },
+    {
+      "model": "SARIMA(1,1,1)(1,0,1,12) (Weekly-aligned)",
+      "mae_inr": 135.55,
+      "rmse_inr": 213.9,
+      "mape_pct": 4.08
+    },
+    {
+      "model": "XGBoost Lagged (14-day recursive)",
+      "mae_inr": 143.79,
+      "rmse_inr": 226.42,
+      "mape_pct": 4.02
+    },
+    {
+      "model": "HistGradientBoosting Lagged (14-day recursive)",
+      "mae_inr": 146.73,
+      "rmse_inr": 230.93,
+      "mape_pct": 4.11
+    }
+  ],
+  "limitations": [
+    "Historical Agmarknet archive stops at June 2017 in this open mirror; daily Chhattisgarh Paddy (Rice) had only 38 observations so Maize, Wheat, and Arhar mandis with 1,243-1,647 days were modeled instead.",
+    "Forecast uncertainty widens with horizon; 7-30 day predictions are indicative estimates, never financial or selling advice.",
+    "4-5 month projections are strictly historical monthly Seasonal Outlooks (IQR bands), NOT point forecasts."
+  ]
+}

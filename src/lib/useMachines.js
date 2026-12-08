@@ -1,9 +1,26 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MACHINE_SEED } from "./machineSeed";
+import { readLocalRecords } from "./localData";
 
-// Standalone — machines always come from the bundled seed data.
+// Loads bundled machines plus any locally listed owner machines in this browser.
 export function useMachines() {
-  const [machines] = useState(MACHINE_SEED);
+  const [machines, setMachines] = useState(MACHINE_SEED);
+
+  useEffect(() => {
+    try {
+      const localListed = readLocalRecords("machines");
+      if (localListed.length > 0) {
+        const seen = new Set(MACHINE_SEED.map((m) => String(m.id)));
+        const extras = localListed.filter((m) => m?.id && !seen.has(String(m.id)));
+        if (extras.length > 0) {
+          setMachines([...extras, ...MACHINE_SEED]);
+        }
+      }
+    } catch {
+      // Ignore malformed localStorage entries and fall back to bundled catalog.
+    }
+  }, []);
+
   return { machines, loading: false };
 }
 

@@ -50,9 +50,10 @@ export default function AppLayout() {
             <p className="mb-2 font-extrabold uppercase tracking-wider text-forest/60">Help &amp; Legal</p>
             <ul className="space-y-1.5">
               <li><Link to="/about" className="hover:underline">About &amp; Architecture</Link></li>
+              <li><Link to="/credits" className="hover:underline">Image credits</Link></li>
+              <li><Link to="/explainability" className="hover:underline">AI Fairness &amp; Guide</Link></li>
               <li><Link to="/chat" className="hover:underline">{t("nav.chat")}</Link></li>
               <li><Link to="/login" className="hover:underline">Privacy &amp; KYC Policy</Link></li>
-              <li><Link to="/about" className="hover:underline">Accessibility Statement</Link></li>
             </ul>
           </div>
           <div>
@@ -62,11 +63,14 @@ export default function AppLayout() {
               <button type="button" onClick={() => setLang("hi")} className="rounded-lg border border-forest/15 px-2.5 py-1 font-bold hover:bg-secondary">हिंदी</button>
               <button type="button" onClick={() => setLang("cg")} className="rounded-lg border border-forest/15 px-2.5 py-1 font-bold hover:bg-secondary">छत्तीसगढ़ी</button>
             </div>
-            <p className="mt-3 text-[13px] text-muted-foreground">{t("common.sample")}</p>
+            <p className="mt-3 text-[12px] text-muted-foreground">
+              {t("common.sample")}
+            </p>
           </div>
         </div>
-        <div className="border-t border-forest/10 px-4 py-3 text-center text-[13px] text-muted-foreground">
-          © 2026 Kisan Sangwari • Independent civic-tech project, not affiliated with any government body.
+        <div className="border-t border-forest/10 px-4 py-3 text-center text-[12px] text-muted-foreground space-y-1">
+          <p>© 2026 Kisan Sangwari • Independent civic-tech project, not affiliated with any government body.</p>
+          <p>Brand names belong to their owners; this is an independent demo, not endorsed by any brand.</p>
         </div>
       </footer>
 

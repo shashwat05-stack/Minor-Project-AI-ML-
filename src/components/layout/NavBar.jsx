@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   House, Tractor, CirclePlus, ClipboardList, Landmark, Sprout, Users, Video,
-  ShoppingBasket, CloudRain, MessageCircle, Menu, X, Info,
+  ShoppingBasket, CloudRain, MessageCircle, Menu, X, Info, Sparkles, Activity, Scale,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useApp } from "@/lib/AppContext";
@@ -10,6 +10,9 @@ import { useApp } from "@/lib/AppContext";
 export const NAV = [
   { to: "/", key: "nav.home", icon: House },
   { to: "/rent", key: "nav.rent", icon: Tractor },
+  { to: "/ai", key: "nav.ai", icon: Sparkles },
+  { to: "/model-performance", key: "ai.tab.performance", icon: Activity },
+  { to: "/explainability", key: "nav.explain", icon: Scale },
   { to: "/bookings", key: "nav.bookings", icon: ClipboardList },
   { to: "/kisan-bazaar", key: "nav.bazaar", icon: ShoppingBasket },
   { to: "/fasal-doctor", key: "nav.doctor", icon: Video },
@@ -22,7 +25,7 @@ export const NAV = [
   { to: "/about", key: "nav.about", icon: Info },
 ];
 
-const MOBILE = ["/", "/rent", "/bookings", "/kisan-bazaar"];
+const MOBILE = ["/", "/rent", "/ai", "/bookings"];
 
 export default function NavBar() {
   const { t } = useI18n();
@@ -30,7 +33,12 @@ export default function NavBar() {
   const [more, setMore] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
-  const isActive = (to) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
+  const cleanPath = (p) => (p === "/" ? "/" : p.replace(/\/+$/, ""));
+  const isActive = (to) => {
+    const cur = cleanPath(pathname);
+    const tgt = cleanPath(to);
+    return tgt === "/" ? cur === "/" : cur === tgt || cur.startsWith(`${tgt}/`);
+  };
 
   return (
     <>

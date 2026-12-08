@@ -1,0 +1,411 @@
+{
+  "model_name": "yield_prediction",
+  "task_type": "regression",
+  "algorithm": "Gradient Boosting Regressor (log-yield)",
+  "dataset": {
+    "name": "India Agriculture Crop Production (Chhattisgarh District Subset) + NASA POWER Agroclimatology Weather",
+    "source": "Open Government Data India (`data.gov.in` via Premkumar282 mirror) + NASA POWER Agroclimatology Archive (T2M, PRECTOTCORR)",
+    "split_strategy": "Time-aware split: trained on years <= 2016 (2000-01 to 2016-17), 5-fold GroupKFold by Year_Start for model selection, evaluated on unseen future years > 2016 (2017-18 to 2019-20).",
+    "cleaning_summary": {
+      "raw_all_india_rows": 345407,
+      "raw_columns": [
+        "State",
+        "District",
+        "Crop",
+        "Year",
+        "Season",
+        "Area",
+        "Area Units",
+        "Production",
+        "Production Units",
+        "Yield"
+      ],
+      "chhattisgarh_raw_rows": 15285,
+      "chhattisgarh_tonnes_rows": 14791,
+      "outliers_removed_per_crop_iqr": 248,
+      "cleaned_rows": 14088,
+      "years_range": [
+        "2000-01",
+        "2019-20"
+      ],
+      "num_districts": 28,
+      "num_crops": 39,
+      "seasons": [
+        "Kharif",
+        "Rabi",
+        "Summer",
+        "Whole Year"
+      ]
+    },
+    "features": [
+      "District",
+      "Season",
+      "Crop",
+      "Seasonal_Rainfall_mm",
+      "Mean_Temperature_C"
+    ],
+    "target": "Yield (tonnes/hectare, Weight-unit crops only)"
+  },
+  "sample_counts": {
+    "train": 11592,
+    "val": 0,
+    "test": 2496
+  },
+  "metrics": {
+    "mae": 0.6036,
+    "rmse": 2.5324,
+    "r2": 0.5569
+  },
+  "per_crop_errors": {
+    "Arhar/Tur": {
+      "support": 80,
+      "mean_actual_yield": 0.4722,
+      "mae": 0.0994,
+      "rmse": 0.1211,
+      "r2": 0.118
+    },
+    "Bajra": {
+      "support": 20,
+      "mean_actual_yield": 0.6077,
+      "mae": 0.183,
+      "rmse": 0.2833,
+      "r2": -0.0934
+    },
+    "Banana": {
+      "support": 56,
+      "mean_actual_yield": 21.1735,
+      "mae": 13.0874,
+      "rmse": 16.2526,
+      "r2": -1.252
+    },
+    "Barley": {
+      "support": 25,
+      "mean_actual_yield": 0.8081,
+      "mae": 0.1647,
+      "rmse": 0.2094,
+      "r2": 0.122
+    },
+    "Castor seed": {
+      "support": 7,
+      "mean_actual_yield": 0.3628,
+      "mae": 0.0491,
+      "rmse": 0.0511,
+      "r2": -0.1904
+    },
+    "Coriander": {
+      "support": 71,
+      "mean_actual_yield": 0.2986,
+      "mae": 0.0571,
+      "rmse": 0.0795,
+      "r2": 0.2481
+    },
+    "Dry chillies": {
+      "support": 78,
+      "mean_actual_yield": 0.5485,
+      "mae": 0.2107,
+      "rmse": 0.2979,
+      "r2": -0.0403
+    },
+    "Garlic": {
+      "support": 46,
+      "mean_actual_yield": 3.0158,
+      "mae": 0.3137,
+      "rmse": 0.4393,
+      "r2": 0.0647
+    },
+    "Ginger": {
+      "support": 58,
+      "mean_actual_yield": 1.2266,
+      "mae": 0.1721,
+      "rmse": 0.2646,
+      "r2": -0.1753
+    },
+    "Gram": {
+      "support": 77,
+      "mean_actual_yield": 0.7722,
+      "mae": 0.2554,
+      "rmse": 0.3086,
+      "r2": 0.0788
+    },
+    "Groundnut": {
+      "support": 67,
+      "mean_actual_yield": 1.3574,
+      "mae": 0.2143,
+      "rmse": 0.2951,
+      "r2": 0.052
+    },
+    "Horse-gram": {
+      "support": 85,
+      "mean_actual_yield": 0.3665,
+      "mae": 0.0659,
+      "rmse": 0.0839,
+      "r2": -0.1289
+    },
+    "Jowar": {
+      "support": 65,
+      "mean_actual_yield": 1.1569,
+      "mae": 0.3737,
+      "rmse": 0.4799,
+      "r2": -0.6594
+    },
+    "Khesari": {
+      "support": 71,
+      "mean_actual_yield": 0.4843,
+      "mae": 0.212,
+      "rmse": 0.2524,
+      "r2": -0.487
+    },
+    "Linseed": {
+      "support": 69,
+      "mean_actual_yield": 0.2797,
+      "mae": 0.093,
+      "rmse": 0.1076,
+      "r2": -0.9773
+    },
+    "Maize": {
+      "support": 82,
+      "mean_actual_yield": 2.4539,
+      "mae": 0.9625,
+      "rmse": 1.0683,
+      "r2": -2.1372
+    },
+    "Masoor": {
+      "support": 67,
+      "mean_actual_yield": 0.3378,
+      "mae": 0.0505,
+      "rmse": 0.0692,
+      "r2": -0.0245
+    },
+    "Moong (Green Gram)": {
+      "support": 138,
+      "mean_actual_yield": 0.373,
+      "mae": 0.1178,
+      "rmse": 0.1547,
+      "r2": -0.3086
+    },
+    "Niger seed": {
+      "support": 50,
+      "mean_actual_yield": 0.2092,
+      "mae": 0.0323,
+      "rmse": 0.0388,
+      "r2": 0.1417
+    },
+    "Onion": {
+      "support": 67,
+      "mean_actual_yield": 5.8909,
+      "mae": 1.2834,
+      "rmse": 1.9076,
+      "r2": 0.1051
+    },
+    "Other Kharif pulses": {
+      "support": 67,
+      "mean_actual_yield": 0.2745,
+      "mae": 0.112,
+      "rmse": 0.1348,
+      "r2": 0.2917
+    },
+    "Other Rabi pulses": {
+      "support": 58,
+      "mean_actual_yield": 0.2733,
+      "mae": 0.1356,
+      "rmse": 0.1609,
+      "r2": 0.0405
+    },
+    "Peas & Beans (Pulses)": {
+      "support": 76,
+      "mean_actual_yield": 0.3706,
+      "mae": 0.0558,
+      "rmse": 0.0736,
+      "r2": -0.0065
+    },
+    "Potato": {
+      "support": 106,
+      "mean_actual_yield": 5.819,
+      "mae": 1.7233,
+      "rmse": 2.3252,
+      "r2": 0.0567
+    },
+    "Ragi": {
+      "support": 42,
+      "mean_actual_yield": 0.2177,
+      "mae": 0.0832,
+      "rmse": 0.0979,
+      "r2": -0.7999
+    },
+    "Rapeseed & Mustard": {
+      "support": 82,
+      "mean_actual_yield": 0.4416,
+      "mae": 0.0729,
+      "rmse": 0.0948,
+      "r2": -0.0068
+    },
+    "Rice": {
+      "support": 82,
+      "mean_actual_yield": 1.6186,
+      "mae": 0.3336,
+      "rmse": 0.4555,
+      "r2": 0.1651
+    },
+    "Safflower": {
+      "support": 31,
+      "mean_actual_yield": 0.3326,
+      "mae": 0.0972,
+      "rmse": 0.1201,
+      "r2": 0.0666
+    },
+    "Sannhamp": {
+      "support": 43,
+      "mean_actual_yield": 0.4591,
+      "mae": 0.1401,
+      "rmse": 0.1788,
+      "r2": -0.5931
+    },
+    "Sesamum": {
+      "support": 82,
+      "mean_actual_yield": 0.3592,
+      "mae": 0.0673,
+      "rmse": 0.0823,
+      "r2": 0.055
+    },
+    "Small millets": {
+      "support": 76,
+      "mean_actual_yield": 0.2954,
+      "mae": 0.095,
+      "rmse": 0.1185,
+      "r2": -0.3005
+    },
+    "Soyabean": {
+      "support": 45,
+      "mean_actual_yield": 0.7614,
+      "mae": 0.2731,
+      "rmse": 0.3394,
+      "r2": 0.0672
+    },
+    "Sugarcane": {
+      "support": 43,
+      "mean_actual_yield": 1.9004,
+      "mae": 1.2776,
+      "rmse": 1.4854,
+      "r2": -0.6041
+    },
+    "Sunflower": {
+      "support": 24,
+      "mean_actual_yield": 0.4891,
+      "mae": 0.3604,
+      "rmse": 0.4327,
+      "r2": -0.8888
+    },
+    "Sweet potato": {
+      "support": 66,
+      "mean_actual_yield": 6.0,
+      "mae": 0.8647,
+      "rmse": 1.1978,
+      "r2": -0.1221
+    },
+    "Tobacco": {
+      "support": 9,
+      "mean_actual_yield": 0.7056,
+      "mae": 0.143,
+      "rmse": 0.1712,
+      "r2": 0.4388
+    },
+    "Turmeric": {
+      "support": 58,
+      "mean_actual_yield": 0.9214,
+      "mae": 0.2263,
+      "rmse": 0.2928,
+      "r2": 0.0468
+    },
+    "Urad": {
+      "support": 149,
+      "mean_actual_yield": 0.3197,
+      "mae": 0.0665,
+      "rmse": 0.0833,
+      "r2": 0.0524
+    },
+    "Wheat": {
+      "support": 78,
+      "mean_actual_yield": 1.5425,
+      "mae": 0.2957,
+      "rmse": 0.3832,
+      "r2": 0.062
+    }
+  },
+  "comparison_table": [
+    {
+      "model": "Linear Regression",
+      "cv_mae_mean": 0.5588,
+      "cv_mae_std": 0.089,
+      "cv_rmse_mean": 1.9645,
+      "cv_r2_mean": 0.8699,
+      "test_mae": 0.7187,
+      "test_rmse": 2.6576,
+      "test_r2": 0.512
+    },
+    {
+      "model": "Random Forest Regressor (log-yield)",
+      "cv_mae_mean": 0.5216,
+      "cv_mae_std": 0.0796,
+      "cv_rmse_mean": 2.423,
+      "cv_r2_mean": 0.798,
+      "test_mae": 0.6107,
+      "test_rmse": 2.545,
+      "test_r2": 0.5525
+    },
+    {
+      "model": "Gradient Boosting Regressor (log-yield)",
+      "cv_mae_mean": 0.5118,
+      "cv_mae_std": 0.0801,
+      "cv_rmse_mean": 2.3557,
+      "cv_r2_mean": 0.8105,
+      "test_mae": 0.6036,
+      "test_rmse": 2.5324,
+      "test_r2": 0.5569
+    },
+    {
+      "model": "XGBoost Regressor (log-yield)",
+      "cv_mae_mean": 0.5161,
+      "cv_mae_std": 0.0797,
+      "cv_rmse_mean": 2.4325,
+      "cv_r2_mean": 0.7964,
+      "test_mae": 0.6135,
+      "test_rmse": 2.6255,
+      "test_r2": 0.5238
+    }
+  ],
+  "feature_importances": {
+    "Crop": 0.8824,
+    "Season": 0.0929,
+    "District": 0.0099,
+    "Seasonal_Rainfall_mm": 0.0086,
+    "Mean_Temperature_C": 0.0063
+  },
+  "top_encoded_importances": {
+    "Crop_Banana": 0.4383,
+    "Crop_Potato": 0.1393,
+    "Season_Whole Year": 0.0922,
+    "Crop_Onion": 0.0737,
+    "Crop_Sweet potato": 0.0712,
+    "Crop_Sugarcane": 0.0256,
+    "Crop_Garlic": 0.0208,
+    "Crop_Maize": 0.0177,
+    "Crop_Coriander": 0.017,
+    "Crop_Rice": 0.016,
+    "Crop_Wheat": 0.0136,
+    "Crop_Groundnut": 0.011,
+    "Seasonal_Rainfall_mm": 0.0086,
+    "Crop_Sannhamp": 0.0073,
+    "Crop_Dry chillies": 0.0072
+  },
+  "confusion_matrix": null,
+  "plots_dir": "D:\\hack paradise\\backend\\models\\yield_prediction\\plots",
+  "model_version": "1.0.0",
+  "training_date": "2026-12-05T13:23:15.487856+00:00",
+  "random_seed": 42,
+  "limitations": [
+    "District-level seasonal rainfall and temperature come from NASA POWER Agroclimatology (~0.5\u00b0 grid) mapped to district headquarters rather than farm-level rain gauges.",
+    "Does not include soil health metrics, seed variety, irrigation schedule, or pest outbreak shocks.",
+    "High-biomass crops such as Banana (~30-55 t/ha) have larger absolute MAE in tonnes/hectare than cereals/pulses (~0.2-0.7 t/ha), so per-crop test MAE is used for prediction bands.",
+    "Gaurella-Pendra-Marwahi was carved out in 2019-20 and only appears in the future test window; unseen districts fall back gracefully via OneHotEncoder ignore encoding."
+  ]
+}

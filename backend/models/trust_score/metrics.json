@@ -1,0 +1,98 @@
+{
+  "model_name": "installment_trust_score",
+  "model_version": "trust-synth-v1.0.0",
+  "is_synthetic": true,
+  "training_date": "2026-12-05T15:54:11.213738+00:00",
+  "random_seed": 42,
+  "algorithm": "Gradient Boosting Classifier (Trained on SYNTHETIC Data)",
+  "dataset": {
+    "name": "Synthetic Farmer Installment Repayment Dataset (SYNTHETIC \u2014 generated for benchmarking)",
+    "source": "Synthetic simulator in backend/training/train_trust_model.py (seed=42)",
+    "total_samples": 2500,
+    "train_samples": 2000,
+    "test_samples": 500,
+    "positive_rate": 0.2224,
+    "assumptions": [
+      "Higher on-time payment ratio, completed bookings, farmer rating, and land size reduce default risk.",
+      "Higher installment amount relative to \u20b94,000, pending plans (0-3), and past overdues raise risk.",
+      "SYNTHETIC ONLY: real repayment default records do not yet exist in Kisan Sangwari."
+    ]
+  },
+  "metrics": {
+    "roc_auc": 0.8748,
+    "precision": 0.6974,
+    "recall": 0.4775,
+    "f1": 0.5668,
+    "brier_score": 0.1148,
+    "calibration_curve": [
+      {
+        "predicted": 0.0504,
+        "observed": 0.0588
+      },
+      {
+        "predicted": 0.1853,
+        "observed": 0.2308
+      },
+      {
+        "predicted": 0.3119,
+        "observed": 0.4211
+      },
+      {
+        "predicted": 0.4502,
+        "observed": 0.4286
+      },
+      {
+        "predicted": 0.5564,
+        "observed": 0.5862
+      },
+      {
+        "predicted": 0.6853,
+        "observed": 0.7273
+      },
+      {
+        "predicted": 0.8125,
+        "observed": 0.7059
+      },
+      {
+        "predicted": 0.9228,
+        "observed": 1.0
+      }
+    ]
+  },
+  "model_comparison": [
+    {
+      "model": "Logistic Regression",
+      "cv_roc_auc_mean": 0.8796,
+      "cv_roc_auc_std": 0.0165,
+      "roc_auc": 0.8698,
+      "precision": 0.7246,
+      "recall": 0.4505,
+      "f1": 0.5556,
+      "brier_score": 0.114
+    },
+    {
+      "model": "Gradient Boosting Classifier",
+      "cv_roc_auc_mean": 0.8682,
+      "cv_roc_auc_std": 0.0206,
+      "roc_auc": 0.8748,
+      "precision": 0.6974,
+      "recall": 0.4775,
+      "f1": 0.5668,
+      "brier_score": 0.1148
+    }
+  ],
+  "feature_importances": {
+    "on_time_payment_ratio": 0.2952,
+    "completed_bookings": 0.1899,
+    "past_overdue_count": 0.1855,
+    "pending_plans": 0.1246,
+    "installment_amount_inr": 0.088,
+    "land_size_acres": 0.0416,
+    "season": 0.0387,
+    "farmer_rating": 0.0366
+  },
+  "limitations": [
+    "SYNTHETIC DATA: Trained on rule-generated synthetic borrower records, not real historical loan defaults.",
+    "DECISION SUPPORT ONLY: Used alongside the hard platform limit (max 3 pending installment plans) and never as the sole blocker against a farmer."
+  ]
+}

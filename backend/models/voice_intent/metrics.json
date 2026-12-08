@@ -1,0 +1,258 @@
+{
+  "model_name": "voice_intent_classifier",
+  "model_version": "voice-nlp-v1.0.0",
+  "training_date": "2026-12-05T15:57:03.931272+00:00",
+  "random_seed": 42,
+  "algorithm": "TF-IDF + Calibrated LinearSVC (Character + Word TF-IDF with Keyword Fallback)",
+  "dataset": {
+    "name": "Curated Hindi, Chhattisgarhi, Hinglish & English Voice Command Dataset",
+    "source": "backend/datasets/voice_intents/hindi_cg_intents.csv (>=30 phrases per intent)",
+    "total_samples": 320,
+    "train_samples": 256,
+    "test_samples": 64,
+    "num_classes": 10,
+    "class_counts": {
+      "open_map": 32,
+      "mandi_rates": 32,
+      "schemes": 32,
+      "rent_machine": 32,
+      "disease_check": 32,
+      "crop_suggestion": 32,
+      "yield_estimate": 32,
+      "bookings": 32,
+      "kisan_bazaar": 32,
+      "weather": 32
+    }
+  },
+  "metrics": {
+    "accuracy": 0.8125,
+    "precision_macro": 0.8288,
+    "recall_macro": 0.8143,
+    "f1_macro": 0.808,
+    "precision_weighted": 0.8246,
+    "recall_weighted": 0.8125,
+    "f1_weighted": 0.8043,
+    "per_class": {
+      "bookings": {
+        "precision": 0.75,
+        "recall": 0.5,
+        "f1": 0.6,
+        "support": 6
+      },
+      "crop_suggestion": {
+        "precision": 0.8333,
+        "recall": 0.8333,
+        "f1": 0.8333,
+        "support": 6
+      },
+      "disease_check": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 6
+      },
+      "kisan_bazaar": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 7
+      },
+      "mandi_rates": {
+        "precision": 0.7143,
+        "recall": 0.7143,
+        "f1": 0.7143,
+        "support": 7
+      },
+      "open_map": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 6
+      },
+      "rent_machine": {
+        "precision": 0.5833,
+        "recall": 1.0,
+        "f1": 0.7368,
+        "support": 7
+      },
+      "schemes": {
+        "precision": 0.8571,
+        "recall": 1.0,
+        "f1": 0.9231,
+        "support": 6
+      },
+      "weather": {
+        "precision": 0.8,
+        "recall": 0.6667,
+        "f1": 0.7273,
+        "support": 6
+      },
+      "yield_estimate": {
+        "precision": 0.75,
+        "recall": 0.4286,
+        "f1": 0.5455,
+        "support": 7
+      }
+    }
+  },
+  "confusion_matrix": {
+    "labels": [
+      "bookings",
+      "crop_suggestion",
+      "disease_check",
+      "kisan_bazaar",
+      "mandi_rates",
+      "open_map",
+      "rent_machine",
+      "schemes",
+      "weather",
+      "yield_estimate"
+    ],
+    "matrix": [
+      [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        3
+      ]
+    ]
+  },
+  "model_comparison": [
+    {
+      "model": "TF-IDF + Logistic Regression",
+      "cv_accuracy_mean": 0.7578,
+      "cv_accuracy_std": 0.0204,
+      "accuracy": 0.8125,
+      "precision_macro": 0.8232,
+      "recall_macro": 0.8143,
+      "f1_macro": 0.8019
+    },
+    {
+      "model": "TF-IDF + Calibrated LinearSVC",
+      "cv_accuracy_mean": 0.7772,
+      "cv_accuracy_std": 0.0301,
+      "accuracy": 0.8125,
+      "precision_macro": 0.8288,
+      "recall_macro": 0.8143,
+      "f1_macro": 0.808
+    }
+  ],
+  "limitations": [
+    "Curated clean command phrases (300+ total); noisy rural background speech-to-text transcripts can misspell regional Chhattisgarhi words.",
+    "Falls back gracefully to substring keyword rules if backend is offline or classifier probability is below 0.28."
+  ]
+}
